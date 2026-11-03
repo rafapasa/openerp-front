@@ -60,6 +60,11 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
   late TextEditingController _descricao;
   late TextEditingController _preco;
 
+  final FocusNode _nomeFocus = FocusNode();
+  final FocusNode _precoFocus = FocusNode();
+  bool _nomeInvalido = false;
+  bool _precoInvalido = false;
+
   @override
   void initState() {
     super.initState();
@@ -70,12 +75,31 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
   @override
   void dispose() {
     _tabController.dispose();
+    _nomeFocus.dispose();
+    _precoFocus.dispose();
     if (_produto != null) {
+      _nome.removeListener(_onNomeChanged);
+      _preco.removeListener(_onPrecoChanged);
       _nome.dispose();
       _descricao.dispose();
       _preco.dispose();
     }
     super.dispose();
+  }
+
+  void _onNomeChanged() {
+    if (!_nomeInvalido) return;
+    if (_nome.text.trim().isNotEmpty) {
+      setState(() => _nomeInvalido = false);
+    }
+  }
+
+  void _onPrecoChanged() {
+    if (!_precoInvalido) return;
+    final preco = double.tryParse(_preco.text.replaceAll(',', '.'));
+    if (preco != null && preco > 0) {
+      setState(() => _precoInvalido = false);
+    }
   }
 
   Future<void> _load() async {
@@ -100,20 +124,37 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     _nome = TextEditingController(text: p.nome);
     _descricao = TextEditingController(text: p.descricao ?? '');
     _preco = TextEditingController(text: p.preco.toStringAsFixed(2).replaceAll('.', ','));
+    _nome.addListener(_onNomeChanged);
+    _preco.addListener(_onPrecoChanged);
+    _nomeInvalido = false;
+    _precoInvalido = false;
   }
 
   Future<void> _salvar() async {
-    if (_nome.text.trim().isEmpty) {
-      showSavedSnack(context, message: 'Nome e obrigatorio');
-      return;
-    }
+    final nomeOk = _nome.text.trim().isNotEmpty;
     final preco = double.tryParse(_preco.text.replaceAll(',', '.'));
-    if (preco == null || preco <= 0) {
-      showSavedSnack(context, message: 'Preco invalido');
+    final precoOk = preco != null && preco > 0;
+
+    if (!nomeOk || !precoOk) {
+      setState(() {
+        _nomeInvalido = !nomeOk;
+        _precoInvalido = !precoOk;
+      });
+      if (!nomeOk) {
+        _nomeFocus.requestFocus();
+        showErrorToast(context, message: 'Nome e obrigatorio');
+      } else {
+        _precoFocus.requestFocus();
+        showErrorToast(context, message: 'Preco invalido');
+      }
       return;
     }
 
-    setState(() => _salvando = true);
+    setState(() {
+      _nomeInvalido = false;
+      _precoInvalido = false;
+      _salvando = true;
+    });
     final provider = context.read<ProdutoProvider>();
     final ok = await provider.updateProduto(
       widget.produtoId,
@@ -125,14 +166,14 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     if (!mounted) return;
     setState(() => _salvando = false);
     if (ok == null) {
-      showSavedSnack(context, message: provider.error ?? 'Erro ao salvar');
+      showErrorToast(context, message: provider.error ?? 'Erro ao salvar');
       return;
     }
     setState(() {
       _produto = ok;
       _editando = false;
     });
-    showSavedSnack(context, message: 'Salvo');
+    showSuccessToast(context, message: 'Salvo');
   }
 
   Future<void> _toggleDisponivel(bool valor) async {
@@ -141,9 +182,9 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     if (!mounted) return;
     if (ok) {
       setState(() => _produto = _produto?.copyWith(disponivel: valor));
-      showSavedSnack(context, message: 'Salvo');
+      showSuccessToast(context, message: 'Salvo');
     } else {
-      showSavedSnack(context, message: provider.error ?? 'Erro ao alterar');
+      showErrorToast(context, message: provider.error ?? 'Erro ao alterar');
     }
   }
 
@@ -281,9 +322,22 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
                 ],
               ),
               const SizedBox(height: 8),
-              _campo('Nome', _nome, editando: _editando),
+              _campo(
+                'Nome',
+                _nome,
+                editando: _editando,
+                focusNode: _nomeFocus,
+                invalido: _nomeInvalido,
+              ),
               _campo('Descricao', _descricao, editando: _editando, maxLines: 2),
-              _campo('Preco (R\$)', _preco, editando: _editando, kb: TextInputType.number),
+              _campo(
+                'Preco (R\$)',
+                _preco,
+                editando: _editando,
+                kb: TextInputType.number,
+                focusNode: _precoFocus,
+                invalido: _precoInvalido,
+              ),
               UsoNnCombo(
                 produtoId: p.id,
                 selecionados: p.usos,
@@ -346,15 +400,31 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     required bool editando,
     int maxLines = 1,
     TextInputType? kb,
+    FocusNode? focusNode,
+    bool invalido = false,
   }) {
+    final errorBorder = OutlineInputBorder(
+      borderSide: const BorderSide(color: AppColors.error, width: 1.8),
+      borderRadius: BorderRadius.circular(8),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         controller: ctrl,
+        focusNode: focusNode,
         enabled: editando,
         maxLines: maxLines,
         keyboardType: kb,
-        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          enabledBorder: invalido ? errorBorder : null,
+          focusedBorder: invalido ? errorBorder : null,
+          errorBorder: errorBorder,
+          focusedErrorBorder: errorBorder,
+          errorText: invalido ? ' ' : null,
+          errorStyle: const TextStyle(height: 0, fontSize: 0),
+        ),
       ),
     );
   }
