@@ -1,9 +1,9 @@
 // lib/presentation/providers/tenant_provider.dart
 import 'package:flutter/material.dart';
-import 'package:front_openerp/data/models/tenant_llm_config.dart';
-import 'package:front_openerp/data/models/tenant_model.dart';
-import 'package:front_openerp/data/models/tenant_notificacao_model.dart';
-import 'package:front_openerp/data/repositories/tenant_repository.dart';
+import 'package:openerp_front/data/models/tenant_llm_config.dart';
+import 'package:openerp_front/data/models/tenant_model.dart';
+import 'package:openerp_front/data/models/tenant_notificacao_model.dart';
+import 'package:openerp_front/data/repositories/tenant_repository.dart';
 
 class TenantProvider extends ChangeNotifier {
   final TenantRepository _repository;
@@ -96,6 +96,22 @@ class TenantProvider extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  /// Aponta o WhatsApp de teste para [tenantId]. Só funciona em ambiente dev no backend.
+  Future<String?> usarComoWebhook(int tenantId) async {
+    try {
+      final result = await _repository.usarComoWebhook(tenantId);
+      _error = null;
+      // Atualiza lista para refletir phone_id movido
+      await carregarTenants();
+      final phone = result['whatsapp_display_number'] ?? result['whatsapp_phone_id'] ?? '';
+      return phone.toString().isEmpty ? null : phone.toString();
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return null;
     }
   }
 

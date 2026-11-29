@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:front_openerp/data/models/agenda_model.dart';
-import 'package:front_openerp/data/services/agenda_service.dart';
+import 'package:openerp_front/data/models/agenda_model.dart';
+import 'package:openerp_front/data/services/agenda_service.dart';
 
 class AgendaProvider extends ChangeNotifier {
   final AgendaService _service;

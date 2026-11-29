@@ -1,9 +1,9 @@
 // Agenda: grade do dia + drag-and-drop para reagendar (sem sobreposição no mesmo profissional).
 import 'package:flutter/material.dart';
-import 'package:front_openerp/core/helpers/snack_helper.dart';
-import 'package:front_openerp/data/models/agenda_model.dart';
-import 'package:front_openerp/presentation/providers/agenda_provider.dart';
-import 'package:front_openerp/presentation/theme/app_colors.dart';
+import 'package:openerp_front/core/helpers/snack_helper.dart';
+import 'package:openerp_front/data/models/agenda_model.dart';
+import 'package:openerp_front/presentation/providers/agenda_provider.dart';
+import 'package:openerp_front/presentation/theme/app_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 

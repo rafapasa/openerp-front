@@ -1,10 +1,10 @@
 // lib/presentation/layout/main_layout.dart
 import 'package:flutter/material.dart';
-import 'package:front_openerp/core/config/menu_config.dart';
-import 'package:front_openerp/presentation/pages/auth/conta_page.dart';
-import 'package:front_openerp/presentation/pages/auth/login_page.dart';
-import 'package:front_openerp/presentation/pages/auth/selecionar_tenant_page.dart';
-import 'package:front_openerp/presentation/providers/providers.dart';
+import 'package:openerp_front/core/config/menu_config.dart';
+import 'package:openerp_front/presentation/pages/auth/conta_page.dart';
+import 'package:openerp_front/presentation/pages/auth/login_page.dart';
+import 'package:openerp_front/presentation/pages/auth/selecionar_tenant_page.dart';
+import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:provider/provider.dart';
 
 import '../theme/app_colors.dart';
@@ -203,7 +203,10 @@ class MainLayout extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                title ?? (menuItems.isNotEmpty ? menuItems[currentIndex.clamp(0, menuItems.length - 1)].label : ''),
+                                title ??
+                                    (menuItems.isNotEmpty
+                                        ? menuItems[currentIndex.clamp(0, menuItems.length - 1)].label
+                                        : ''),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -264,10 +267,12 @@ class MainLayout extends StatelessWidget {
           );
         }
 
-        // Mobile: mesma lista de itens; BottomNav scrollável se muitos itens.
         return Scaffold(
           appBar: AppBar(
-            title: Text(title ?? (menuItems.isNotEmpty ? menuItems[currentIndex.clamp(0, menuItems.length - 1)].label : '')),
+            title: Text(
+              title ??
+                  (menuItems.isNotEmpty ? menuItems[currentIndex.clamp(0, menuItems.length - 1)].label : ''),
+            ),
             actions: [
               if (auth.hasMultipleTenants)
                 IconButton(

@@ -2,16 +2,16 @@
 // Menu dinâmico por segmento (menu_config) + role admin para Empresas.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:front_openerp/core/config/menu_config.dart';
-import 'package:front_openerp/presentation/pages/agenda/agenda_page.dart';
-import 'package:front_openerp/presentation/pages/atendimentos/atendimentos_page.dart';
-import 'package:front_openerp/presentation/pages/categorias/categorias_page.dart';
-import 'package:front_openerp/presentation/pages/clientes/clientes_page.dart';
-import 'package:front_openerp/presentation/pages/dashboard/dashboard_page.dart';
-import 'package:front_openerp/presentation/pages/pedidos/pedidos_page.dart';
-import 'package:front_openerp/presentation/pages/produtos/produtos_page.dart';
-import 'package:front_openerp/presentation/pages/tenants/tenants_page.dart';
-import 'package:front_openerp/presentation/providers/providers.dart';
+import 'package:openerp_front/core/config/menu_config.dart';
+import 'package:openerp_front/presentation/pages/agenda/agenda_page.dart';
+import 'package:openerp_front/presentation/pages/atendimentos/atendimentos_page.dart';
+import 'package:openerp_front/presentation/pages/categorias/categorias_page.dart';
+import 'package:openerp_front/presentation/pages/clientes/clientes_page.dart';
+import 'package:openerp_front/presentation/pages/dashboard/dashboard_page.dart';
+import 'package:openerp_front/presentation/pages/pedidos/pedidos_page.dart';
+import 'package:openerp_front/presentation/pages/produtos/produtos_page.dart';
+import 'package:openerp_front/presentation/pages/tenants/tenants_page.dart';
+import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:provider/provider.dart';
 
 import '../layout/main_layout.dart';

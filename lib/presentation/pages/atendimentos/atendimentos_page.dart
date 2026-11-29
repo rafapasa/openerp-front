@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:front_openerp/presentation/providers/atendimento_provider.dart';
-import 'package:front_openerp/presentation/theme/app_colors.dart';
-import 'package:front_openerp/presentation/theme/app_theme.dart';
+import 'package:openerp_front/presentation/providers/atendimento_provider.dart';
+import 'package:openerp_front/presentation/theme/app_colors.dart';
+import 'package:openerp_front/presentation/theme/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 

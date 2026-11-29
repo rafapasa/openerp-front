@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:front_openerp/data/models/atendimento_model.dart';
-import 'package:front_openerp/data/services/atendimento_service.dart';
+import 'package:openerp_front/data/models/atendimento_model.dart';
+import 'package:openerp_front/data/services/atendimento_service.dart';
 
 class AtendimentoProvider extends ChangeNotifier {
   final AtendimentoService _service;

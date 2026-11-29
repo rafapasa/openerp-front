@@ -1,5 +1,5 @@
 // lib/data/models/login_model.dart
-import 'package:front_openerp/data/models/tenant_model.dart';
+import 'package:openerp_front/data/models/tenant_model.dart';
 
 /// Uma conta retornada no login: dados do usuário + token válido p/ um tenant.
 class LoginConta {
@@ -85,7 +85,6 @@ class LoginResultado {
     final contas = <LoginConta>[];
     for (final u in users) {
       if (u is Map) {
-        // LoginResponse: { token, expires_at, user }
         contas.add(LoginConta.fromJson(Map<String, dynamic>.from(u)));
       }
     }
