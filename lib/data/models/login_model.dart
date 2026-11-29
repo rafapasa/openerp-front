@@ -1,40 +1,15 @@
 // lib/data/models/login_model.dart
-//
-// Modelos que espelham a resposta do POST /login do backend (Go):
-//
-// type LoginResponse struct {
-//     Token   string  `json:"token"`
-//     User    UserDTO `json:"user"`
-//     Expires string  `json:"expires_at"`
-// }
-//
-// type LoginResponseList struct {
-//     Count int             `json:"count"`
-//     Users []LoginResponse `json:"users"`
-// }
-//
-// type UserDTO struct {
-//     ID       uint   `json:"id"`
-//     TenantID uint   `json:"tenant_id"`
-//     Nome     string `json:"nome"`
-//     Email    string `json:"email"`
-//     Role     string `json:"role"`
-// }
-//
-// Cada item de `users` é uma conta do mesmo e-mail dentro de um tenant, com o
-// seu próprio token JWT (claims: user_id, tenant_id, role).
-
 import 'package:front_openerp/data/models/tenant_model.dart';
 
 /// Uma conta retornada no login: dados do usuário + token válido p/ um tenant.
 class LoginConta {
   final String token;
-  final String expiresAt; // expires_at (RFC3339)
-  final int id; // user.id
-  final TenantModel tenant; // user.tenant
-  final String nome; // user.nome
-  final String email; // user.email
-  final String role; // user.role
+  final String expiresAt;
+  final int id;
+  final TenantModel tenant;
+  final String nome;
+  final String email;
+  final String role;
 
   const LoginConta({
     required this.token,
@@ -47,7 +22,8 @@ class LoginConta {
   });
 
   factory LoginConta.fromJson(Map<String, dynamic> json) {
-    final user = json['user'] as Map<String, dynamic>? ?? const {};
+    final userRaw = json['user'];
+    final user = userRaw is Map ? Map<String, dynamic>.from(userRaw) : <String, dynamic>{};
     return LoginConta(
       token: json['token'] as String? ?? '',
       expiresAt: json['expires_at'] as String? ?? '',
@@ -60,19 +36,22 @@ class LoginConta {
   }
 
   Map<String, dynamic> toJson() => {
-    'token': token,
-    'expires_at': expiresAt,
-    'user': {
-      'id': id,
-      'tenant_id': tenant.id,
-      'tenant': {'id': tenant.id, 'nome': tenant.nome},
-      'nome': nome,
-      'email': email,
-      'role': role,
-    },
-  };
+        'token': token,
+        'expires_at': expiresAt,
+        'user': {
+          'id': id,
+          'tenant_id': tenant.id,
+          'tenant': {
+            'id': tenant.id,
+            'nome': tenant.nome,
+            if (tenant.segmento != null) 'segmento': tenant.segmento,
+          },
+          'nome': nome,
+          'email': email,
+          'role': role,
+        },
+      };
 
-  /// Rótulo amigável do perfil (role) exibido na tela de seleção de empresa.
   String get roleLabel {
     switch (role.toLowerCase()) {
       case 'admin':
@@ -86,8 +65,6 @@ class LoginConta {
     }
   }
 }
-
-/// Contêiner da resposta do login (LoginResponseList).
 
 TenantModel _tenantDoLogin(Map<String, dynamic> user) {
   final raw = user['tenant'];
@@ -105,7 +82,13 @@ class LoginResultado {
 
   factory LoginResultado.fromJson(Map<String, dynamic> json) {
     final users = json['users'] as List? ?? const [];
-    final contas = users.whereType<Map<String, dynamic>>().map(LoginConta.fromJson).toList();
+    final contas = <LoginConta>[];
+    for (final u in users) {
+      if (u is Map) {
+        // LoginResponse: { token, expires_at, user }
+        contas.add(LoginConta.fromJson(Map<String, dynamic>.from(u)));
+      }
+    }
     return LoginResultado(count: (json['count'] as num?)?.toInt() ?? contas.length, contas: contas);
   }
 

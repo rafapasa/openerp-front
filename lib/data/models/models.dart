@@ -1,10 +1,11 @@
 export 'api_response_model.dart';
+export 'agenda_model.dart';
+export 'atendimento_model.dart';
 export 'cliente_model.dart';
 export 'dashboard_model.dart';
 export 'endereco_model.dart';
 export 'enums.dart';
 export 'login_model.dart';
-// export 'pagination_model.dart';
 export 'pedido_model.dart';
 export 'pedido_transicao.dart';
 export 'produto_model.dart';

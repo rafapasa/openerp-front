@@ -30,8 +30,15 @@ class AuthRepository {
     final cached = LocalStorage.getData<List<dynamic>>(LocalStorage.contasLoginKey);
     if (cached == null) return null;
     try {
-      return cached.whereType<Map<String, dynamic>>().map(LoginConta.fromJson).toList();
-    } catch (e) {
+      // Hive devolve Map<dynamic, dynamic> — não usar whereType<Map<String, dynamic>>.
+      final list = <LoginConta>[];
+      for (final item in cached) {
+        if (item is Map) {
+          list.add(LoginConta.fromJson(Map<String, dynamic>.from(item)));
+        }
+      }
+      return list;
+    } catch (_) {
       return null;
     }
   }
@@ -52,9 +59,9 @@ class AuthRepository {
   }
 
   Future<UsuarioModel?> getCurrentUser() async {
-    final cached = LocalStorage.getData<Map<String, dynamic>>('usuario');
-    if (cached != null) {
-      return UsuarioModel.fromJson(cached);
+    final cached = LocalStorage.getData('usuario');
+    if (cached is Map) {
+      return UsuarioModel.fromJson(Map<String, dynamic>.from(cached));
     }
     return null;
   }

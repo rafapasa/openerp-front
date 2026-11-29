@@ -1,5 +1,6 @@
 // lib/presentation/pages/clientes/clientes_page.dart
 // Refatorado eTools - Responsivo Web tabela + Mobile cards
+// Aceita título e filtro de papel (eh_paciente / eh_profissional / eh_funcionario).
 import 'package:flutter/material.dart';
 import 'package:front_openerp/presentation/pages/clientes/cliente_detalhe_modal.dart';
 import 'package:front_openerp/presentation/providers/providers.dart';
@@ -13,7 +14,14 @@ import '../../theme/app_theme.dart';
 import 'package:front_openerp/presentation/pages/clientes/novo_cliente_dialog.dart';
 
 class ClientesPage extends StatefulWidget {
-  const ClientesPage({super.key});
+  final String pageTitle;
+  final Map<String, dynamic>? roleFilter;
+
+  const ClientesPage({
+    super.key,
+    this.pageTitle = 'Clientes',
+    this.roleFilter,
+  });
 
   @override
   State<ClientesPage> createState() => _ClientesPageState();
@@ -32,6 +40,14 @@ class _ClientesPageState extends State<ClientesPage> {
   }
 
   @override
+  void didUpdateWidget(covariant ClientesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.roleFilter.toString() != widget.roleFilter.toString()) {
+      _loadData();
+    }
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     _searchController.dispose();
@@ -40,7 +56,7 @@ class _ClientesPageState extends State<ClientesPage> {
 
   Future<void> _loadData() async {
     final provider = context.read<ClienteProvider>();
-    await provider.loadClientes();
+    await provider.loadClientes(forceRefresh: true, extraFilters: widget.roleFilter);
   }
 
   void _onScroll() {
@@ -55,10 +71,17 @@ class _ClientesPageState extends State<ClientesPage> {
   void _search(String query) {
     final provider = context.read<ClienteProvider>();
     if (query.isEmpty) {
-      provider.loadClientes();
+      provider.loadClientes(forceRefresh: true, extraFilters: widget.roleFilter);
     } else {
       provider.searchByNome(query);
     }
+  }
+
+  String get _singular {
+    final t = widget.pageTitle;
+    if (t.endsWith('es')) return t.substring(0, t.length - 2);
+    if (t.endsWith('s')) return t.substring(0, t.length - 1);
+    return t;
   }
 
   @override
@@ -72,7 +95,6 @@ class _ClientesPageState extends State<ClientesPage> {
         padding: EdgeInsets.zero,
         child: Column(
           children: [
-            // Toolbar
             Container(
               padding: EdgeInsets.all(isWeb ? 20 : 16),
               decoration: isWeb ? AppTheme.cardDecoration : const BoxDecoration(color: Colors.white),
@@ -83,7 +105,7 @@ class _ClientesPageState extends State<ClientesPage> {
                       controller: _searchController,
                       onChanged: _search,
                       decoration: InputDecoration(
-                        hintText: 'Buscar cliente por nome, telefone...',
+                        hintText: 'Buscar ${widget.pageTitle.toLowerCase()} por nome, telefone...',
                         prefixIcon: const Icon(Icons.search, size: 20),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
@@ -104,7 +126,7 @@ class _ClientesPageState extends State<ClientesPage> {
                     FilledButton.icon(
                       onPressed: () => showNovoClienteDialog(context),
                       icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
-                      label: const Text('Novo Cliente'),
+                      label: Text('Novo $_singular'),
                       style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
                     ),
                   ],
@@ -140,34 +162,33 @@ class _ClientesPageState extends State<ClientesPage> {
   }
 
   Widget _buildError(String error, BuildContext context) => Center(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(Icons.error_outline, size: 64, color: AppColors.error),
-        const SizedBox(height: 16),
-        Text('Erro ao carregar clientes', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        Text(
-          error,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.textGrey),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: AppColors.error),
+            const SizedBox(height: 16),
+            Text('Erro ao carregar ${widget.pageTitle.toLowerCase()}', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(error, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey)),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _loadData, child: const Text('Tentar novamente')),
+          ],
         ),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: _loadData, child: const Text('Tentar novamente')),
-      ],
-    ),
-  );
+      );
 
   Widget _buildEmpty() => Center(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.people_outline, size: 64, color: Colors.grey[400]),
-        const SizedBox(height: 16),
-        Text('Nenhum cliente encontrado', style: TextStyle(fontSize: 16, color: Colors.grey[600])),
-      ],
-    ),
-  );
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.people_outline, size: 64, color: Colors.grey[400]),
+            const SizedBox(height: 16),
+            Text(
+              'Nenhum ${widget.pageTitle.toLowerCase()} encontrado',
+              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      );
 
   Widget _seletorVisual() {
     return Container(
@@ -181,7 +202,9 @@ class _ClientesPageState extends State<ClientesPage> {
             DropdownMenuItem(value: false, child: Text('Lista')),
             DropdownMenuItem(value: true, child: Text('Card')),
           ],
-          onChanged: (v) { if (v != null) setState(() => _cards = v); },
+          onChanged: (v) {
+            if (v != null) setState(() => _cards = v);
+          },
         ),
       ),
     );
@@ -190,7 +213,12 @@ class _ClientesPageState extends State<ClientesPage> {
   Widget _buildCards(ClienteProvider provider) {
     return GridView.builder(
       padding: const EdgeInsets.all(12),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 360, mainAxisExtent: 150, crossAxisSpacing: 12, mainAxisSpacing: 12),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 360,
+        mainAxisExtent: 150,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+      ),
       itemCount: provider.clientes.length,
       itemBuilder: (_, i) => _ClienteCard(cliente: provider.clientes[i]),
     );
@@ -230,7 +258,7 @@ class _ClientesPageState extends State<ClientesPage> {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    'CLIENTE',
+                    'NOME',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -268,7 +296,7 @@ class _ClientesPageState extends State<ClientesPage> {
             child: ListView.separated(
               controller: _scrollController,
               itemCount: provider.clientes.length,
-              separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.borderLight),
+              separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.borderLight),
               itemBuilder: (context, index) {
                 final cliente = provider.clientes[index];
                 final dateFormat = DateFormat('dd/MM/yyyy');

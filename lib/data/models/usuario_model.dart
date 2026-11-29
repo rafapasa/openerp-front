@@ -9,8 +9,10 @@ class UsuarioModel {
   final String? token;
   final String? tokenExpires;
   final String? role;
-  final List<TenantModel>? tenants; // ← Lista de tenants disponíveis
-  final int? tenantAtivoId; // ← Tenant que o usuário está usando
+  final List<TenantModel>? tenants;
+  final int? tenantAtivoId;
+  /// Tenant ativo completo (inclui segmento). Preferir a este em relação a [tenants].
+  final TenantModel? tenantAtivoModel;
 
   UsuarioModel({
     required this.id,
@@ -21,13 +23,18 @@ class UsuarioModel {
     this.role,
     this.tenants,
     this.tenantAtivoId,
+    this.tenantAtivoModel,
   });
 
   factory UsuarioModel.fromJson(Map<String, dynamic> json) {
-    // O backend deve retornar a lista de tenants no login
     List<TenantModel>? tenants;
     if (json['tenants'] != null) {
       tenants = (json['tenants'] as List).map((e) => TenantModel.fromJson(e as Map<String, dynamic>)).toList();
+    }
+
+    TenantModel? tenantAtivoModel;
+    if (json['tenant_ativo'] != null && json['tenant_ativo'] is Map) {
+      tenantAtivoModel = TenantModel.fromJson(Map<String, dynamic>.from(json['tenant_ativo'] as Map));
     }
 
     return UsuarioModel(
@@ -39,6 +46,7 @@ class UsuarioModel {
       role: json['role'],
       tenants: tenants,
       tenantAtivoId: json['tenant_ativo_id'],
+      tenantAtivoModel: tenantAtivoModel,
     );
   }
 
@@ -51,29 +59,35 @@ class UsuarioModel {
       token: conta.token,
       tokenExpires: conta.expiresAt,
       role: conta.role,
-      tenants: null,
+      tenants: [conta.tenant],
       tenantAtivoId: conta.tenant.id,
+      tenantAtivoModel: conta.tenant,
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'email': email,
-    'nome': nome,
-    'token': token,
-    'tenants': tenants?.map((e) => e.toJson()).toList(),
-    'role': role,
-    'tenant_ativo_id': tenantAtivoId,
-  };
+        'id': id,
+        'email': email,
+        'nome': nome,
+        'token': token,
+        'tokenExpires': tokenExpires,
+        'tenants': tenants?.map((e) => e.toJson()).toList(),
+        'role': role,
+        'tenant_ativo_id': tenantAtivoId,
+        if (tenantAtivoModel != null) 'tenant_ativo': tenantAtivoModel!.toJson(),
+      };
 
-  // Getters úteis
   bool get hasMultipleTenants => (tenants?.length ?? 0) > 1;
+
   TenantModel? get tenantAtivo {
+    if (tenantAtivoModel != null) return tenantAtivoModel;
     if (tenantAtivoId == null || tenants == null) return null;
     try {
       return tenants!.firstWhere((t) => t.id == tenantAtivoId);
-    } catch (e) {
-      return tenants?.first;
+    } catch (_) {
+      return tenants?.isNotEmpty == true ? tenants!.first : null;
     }
   }
+
+  String? get segmento => tenantAtivo?.segmento;
 }

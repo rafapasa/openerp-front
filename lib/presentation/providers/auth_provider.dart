@@ -64,12 +64,27 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Ativa a conta do tenant. Preferência: lista em memória (login fresco, com segmento).
   Future<bool> selectTenant(int tenantId) async {
     _setLoading(true);
     _clearError();
 
     try {
-      _usuario = await _authRepository.selectTenant(tenantId);
+      LoginConta? conta;
+      for (final c in _contas) {
+        if (c.tenant.id == tenantId) {
+          conta = c;
+          break;
+        }
+      }
+
+      if (conta != null) {
+        // Usa a conta do login (já tem tenant.segmento).
+        _usuario = await _authRepository.ativarConta(conta);
+      } else {
+        // Fallback: cache Hive (ex.: após restore).
+        _usuario = await _authRepository.selectTenant(tenantId);
+      }
       _tenantSelecionado = true;
       _setLoading(false);
       notifyListeners();

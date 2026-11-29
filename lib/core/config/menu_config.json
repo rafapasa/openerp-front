@@ -1,0 +1,89 @@
+{
+  "default": {
+    "groups": [
+      {
+        "id": "operacao",
+        "label": "Operação",
+        "items": [
+          { "id": "dashboard", "label": "Dashboard", "icon": "dashboard_outlined", "route": "dashboard" },
+          { "id": "pedidos", "label": "Pedidos", "icon": "shopping_cart_outlined", "route": "pedidos" }
+        ]
+      },
+      {
+        "id": "cadastros",
+        "label": "Cadastros",
+        "items": [
+          { "id": "clientes", "label": "Clientes", "icon": "people_outline", "route": "clientes" },
+          { "id": "produtos", "label": "Produtos", "icon": "inventory_2_outlined", "route": "produtos" },
+          { "id": "categorias", "label": "Categorias", "icon": "category_outlined", "route": "categorias" }
+        ]
+      },
+      {
+        "id": "admin",
+        "label": "Administração",
+        "items": [
+          { "id": "empresas", "label": "Empresas", "icon": "business_outlined", "route": "empresas", "roles": ["admin"] }
+        ]
+      }
+    ]
+  },
+  "clinica": {
+    "groups": [
+      {
+        "id": "operacao",
+        "label": "Operação",
+        "items": [
+          { "id": "dashboard", "label": "Dashboard", "icon": "dashboard_outlined", "route": "dashboard" },
+          { "id": "agenda", "label": "Agenda", "icon": "calendar_month_outlined", "route": "agenda" },
+          { "id": "atendimentos", "label": "Atendimentos", "icon": "medical_services_outlined", "route": "atendimentos" },
+          { "id": "pedidos", "label": "Pedidos", "icon": "shopping_cart_outlined", "route": "pedidos" }
+        ]
+      },
+      {
+        "id": "pessoas",
+        "label": "Pessoas",
+        "items": [
+          {
+            "id": "pacientes",
+            "label": "Pacientes",
+            "icon": "personal_injury_outlined",
+            "route": "clientes",
+            "title": "Pacientes",
+            "filter": { "eh_paciente": true }
+          },
+          {
+            "id": "profissionais",
+            "label": "Profissionais",
+            "icon": "badge_outlined",
+            "route": "clientes",
+            "title": "Profissionais",
+            "filter": { "eh_profissional": true }
+          },
+          {
+            "id": "funcionarios",
+            "label": "Funcionários",
+            "icon": "groups_outlined",
+            "route": "clientes",
+            "title": "Funcionários",
+            "filter": { "eh_funcionario": true }
+          }
+        ]
+      },
+      {
+        "id": "catalogo",
+        "label": "Catálogo",
+        "items": [
+          { "id": "produtos", "label": "Produtos/Serviços", "icon": "inventory_2_outlined", "route": "produtos" },
+          { "id": "categorias", "label": "Categorias", "icon": "category_outlined", "route": "categorias" }
+        ]
+      },
+      {
+        "id": "admin",
+        "label": "Administração",
+        "items": [
+          { "id": "empresas", "label": "Empresas", "icon": "business_outlined", "route": "empresas", "roles": ["admin"] }
+        ]
+      }
+    ]
+  }
+}

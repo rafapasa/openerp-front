@@ -6,9 +6,6 @@ import 'package:front_openerp/data/repositories/repositories.dart';
 class ClienteProvider extends ChangeNotifier {
   final ClienteRepository _clienteRepository;
 
-  // ============================================================
-  // 📊 Estado
-  // ============================================================
   List<ClienteModel> _clientes = [];
   PaginatedResponse<ClienteModel>? _paginatedResponse;
   bool _isLoading = false;
@@ -17,13 +14,10 @@ class ClienteProvider extends ChangeNotifier {
   int _currentPage = 1;
   bool _hasMore = true;
 
-  // Filtros
   String? _nomeFilter;
   String? _telefoneFilter;
+  Map<String, dynamic>? _extraFilters;
 
-  // ============================================================
-  // 🔍 Getters
-  // ============================================================
   List<ClienteModel> get clientes => _clientes;
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
@@ -35,21 +29,22 @@ class ClienteProvider extends ChangeNotifier {
 
   String? get nomeFilter => _nomeFilter;
   String? get telefoneFilter => _telefoneFilter;
+  Map<String, dynamic>? get extraFilters => _extraFilters;
 
-  // ============================================================
-  // 🏗️ Construtor
-  // ============================================================
   ClienteProvider(this._clienteRepository);
 
-  // ============================================================
-  // 📋 Carregar Clientes
-  // ============================================================
-  Future<void> loadClientes({bool forceRefresh = false, String? nome, String? telefone}) async {
-    // Atualizar filtros
+  Future<void> loadClientes({
+    bool forceRefresh = false,
+    String? nome,
+    String? telefone,
+    Map<String, dynamic>? extraFilters,
+  }) async {
     _nomeFilter = nome;
     _telefoneFilter = telefone;
+    if (extraFilters != null) {
+      _extraFilters = Map<String, dynamic>.from(extraFilters);
+    }
 
-    // Resetar paginação
     _currentPage = 1;
     _clientes = [];
     _hasMore = true;
@@ -62,6 +57,7 @@ class ClienteProvider extends ChangeNotifier {
         limit: 20,
         nome: _nomeFilter,
         telefone: _telefoneFilter,
+        extraFilters: _extraFilters,
         forceRefresh: forceRefresh,
       );
 
@@ -76,9 +72,12 @@ class ClienteProvider extends ChangeNotifier {
     _setLoading(false);
   }
 
-  // ============================================================
-  // 📥 Carregar Mais (Pagination)
-  // ============================================================
+  /// Define filtros de papel (eh_paciente etc.) e recarrega.
+  Future<void> setRoleFilters(Map<String, dynamic>? filters) async {
+    _extraFilters = filters == null ? null : Map<String, dynamic>.from(filters);
+    await loadClientes(forceRefresh: true, nome: _nomeFilter, telefone: _telefoneFilter, extraFilters: _extraFilters);
+  }
+
   Future<void> loadMore() async {
     if (_isLoadingMore || !_hasMore || _isLoading) return;
 
@@ -92,6 +91,7 @@ class ClienteProvider extends ChangeNotifier {
         limit: 20,
         nome: _nomeFilter,
         telefone: _telefoneFilter,
+        extraFilters: _extraFilters,
       );
 
       _paginatedResponse = response;
@@ -107,19 +107,13 @@ class ClienteProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ============================================================
-  // 🔍 Buscar Cliente por ID
-  // ============================================================
   Future<ClienteModel?> getClienteById(int id) async {
     try {
-      // Tentar encontrar no cache primeiro
       try {
         final cached = _clientes.firstWhere((c) => c.id == id);
         return cached;
-      } catch (e) {
-        // Não encontrado, buscar da API
+      } catch (_) {
         final cliente = await _clienteRepository.getClienteById(id);
-        // Adicionar à lista se não existir
         if (!_clientes.any((c) => c.id == id)) {
           _clientes.insert(0, cliente);
           notifyListeners();
@@ -133,39 +127,29 @@ class ClienteProvider extends ChangeNotifier {
     }
   }
 
-  // ============================================================
-  // 🔄 Refresh
-  // ============================================================
   Future<void> refreshClientes() async {
-    await loadClientes(forceRefresh: true, nome: _nomeFilter, telefone: _telefoneFilter);
+    await loadClientes(
+      forceRefresh: true,
+      nome: _nomeFilter,
+      telefone: _telefoneFilter,
+      extraFilters: _extraFilters,
+    );
   }
 
-  // ============================================================
-  // 🔍 Buscar por Nome
-  // ============================================================
   Future<void> searchByNome(String nome) async {
-    await loadClientes(forceRefresh: true, nome: nome);
+    await loadClientes(forceRefresh: true, nome: nome, extraFilters: _extraFilters);
   }
 
-  // ============================================================
-  // 🔍 Buscar por Telefone
-  // ============================================================
   Future<void> searchByTelefone(String telefone) async {
-    await loadClientes(forceRefresh: true, telefone: telefone);
+    await loadClientes(forceRefresh: true, telefone: telefone, extraFilters: _extraFilters);
   }
 
-  // ============================================================
-  // 🗑️ Limpar Filtros
-  // ============================================================
   void clearFilters() {
     _nomeFilter = null;
     _telefoneFilter = null;
     notifyListeners();
   }
 
-  // ============================================================
-  // 🗑️ Limpar Cache
-  // ============================================================
   Future<void> clearCache() async {
     await _clienteRepository.clearCache();
     _clientes = [];
@@ -173,9 +157,6 @@ class ClienteProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ============================================================
-  // 🛠️ Métodos Privados
-  // ============================================================
   Future<List<EnderecoModel>> listarEnderecos(int clienteId) async {
     try {
       return await _clienteRepository.getEnderecosByCliente(clienteId);
@@ -191,6 +172,10 @@ class ClienteProvider extends ChangeNotifier {
     String? email,
     String? inscricaoFederal,
     Map<String, dynamic>? endereco,
+    bool? ehPaciente,
+    bool? ehProfissional,
+    bool? ehFuncionario,
+    bool? ehFornecedor,
   }) async {
     try {
       final criado = await _clienteRepository.createCliente(
@@ -199,6 +184,10 @@ class ClienteProvider extends ChangeNotifier {
         nomePerfil: nomePerfil,
         email: email,
         inscricaoFederal: inscricaoFederal,
+        ehPaciente: ehPaciente,
+        ehProfissional: ehProfissional,
+        ehFuncionario: ehFuncionario,
+        ehFornecedor: ehFornecedor,
       );
       if (endereco != null && criado.id > 0) {
         try {
@@ -301,8 +290,4 @@ class ClienteProvider extends ChangeNotifier {
   void _clearError() {
     _error = null;
   }
-
-  // ============================================================
-  // 🗑️ Dispose
-  // ============================================================
 }

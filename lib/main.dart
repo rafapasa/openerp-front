@@ -2,10 +2,14 @@
 import 'package:flutter/material.dart';
 import 'package:front_openerp/data/repositories/repositories.dart';
 import 'package:front_openerp/data/repositories/tenant_repository.dart';
+import 'package:front_openerp/data/services/agenda_service.dart';
+import 'package:front_openerp/data/services/atendimento_service.dart';
 import 'package:front_openerp/data/services/categoria_service.dart';
 import 'package:front_openerp/data/services/services.dart';
 import 'package:front_openerp/data/services/tenant_service.dart';
 import 'package:front_openerp/presentation/pages/pages.dart';
+import 'package:front_openerp/presentation/providers/agenda_provider.dart';
+import 'package:front_openerp/presentation/providers/atendimento_provider.dart';
 import 'package:front_openerp/presentation/providers/providers.dart';
 import 'package:front_openerp/presentation/providers/tenant_provider.dart';
 import 'package:front_openerp/presentation/theme/app_theme.dart';
@@ -14,17 +18,14 @@ import 'package:provider/provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializar LocalStorage
   await LocalStorage.init();
 
   runApp(buildApp());
 }
 
-/// Constrói a árvore de widgets principal do app com todos os providers.
 Widget buildApp() {
   return MultiProvider(
     providers: [
-      // Services
       Provider<ApiService>(create: (_) => ApiService()),
       Provider<AuthService>(create: (context) => AuthService(context.read<ApiService>())),
       Provider<DashboardService>(create: (context) => DashboardService(context.read<ApiService>())),
@@ -34,8 +35,9 @@ Widget buildApp() {
       Provider<TenantService>(create: (context) => TenantService(context.read<ApiService>())),
       Provider<UsoService>(create: (context) => UsoService(context.read<ApiService>())),
       Provider<CategoriaService>(create: (context) => CategoriaService(context.read<ApiService>())),
+      Provider<AgendaService>(create: (context) => AgendaService(context.read<ApiService>())),
+      Provider<AtendimentoService>(create: (context) => AtendimentoService(context.read<ApiService>())),
 
-      // Repositories
       Provider<AuthRepository>(create: (context) => AuthRepository(context.read<AuthService>())),
       Provider<DashboardRepository>(create: (context) => DashboardRepository(context.read<DashboardService>())),
       Provider<PedidoRepository>(create: (context) => PedidoRepository(context.read<PedidoService>())),
@@ -43,7 +45,6 @@ Widget buildApp() {
       Provider<ProdutoRepository>(create: (context) => ProdutoRepository(context.read<ProdutoService>())),
       Provider<TenantRepository>(create: (context) => TenantRepository(context.read<TenantService>())),
 
-      // Providers
       ChangeNotifierProvider<AuthProvider>(create: (context) => AuthProvider(context.read<AuthRepository>())),
       ChangeNotifierProvider<DashboardProvider>(
         create: (context) => DashboardProvider(context.read<DashboardRepository>()),
@@ -52,6 +53,10 @@ Widget buildApp() {
       ChangeNotifierProvider<ClienteProvider>(create: (context) => ClienteProvider(context.read<ClienteRepository>())),
       ChangeNotifierProvider<ProdutoProvider>(create: (context) => ProdutoProvider(context.read<ProdutoRepository>())),
       ChangeNotifierProvider<TenantProvider>(create: (context) => TenantProvider(context.read<TenantRepository>())),
+      ChangeNotifierProvider<AgendaProvider>(create: (context) => AgendaProvider(context.read<AgendaService>())),
+      ChangeNotifierProvider<AtendimentoProvider>(
+        create: (context) => AtendimentoProvider(context.read<AtendimentoService>()),
+      ),
     ],
     child: const MyApp(),
   );

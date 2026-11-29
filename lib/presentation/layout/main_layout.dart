@@ -1,5 +1,6 @@
 // lib/presentation/layout/main_layout.dart
 import 'package:flutter/material.dart';
+import 'package:front_openerp/core/config/menu_config.dart';
 import 'package:front_openerp/presentation/pages/auth/conta_page.dart';
 import 'package:front_openerp/presentation/pages/auth/login_page.dart';
 import 'package:front_openerp/presentation/pages/auth/selecionar_tenant_page.dart';
@@ -13,8 +14,16 @@ class MainLayout extends StatelessWidget {
   final ValueChanged<int> onTap;
   final Widget child;
   final String? title;
+  final List<MenuItemDef> menuItems;
 
-  const MainLayout({super.key, required this.currentIndex, required this.onTap, required this.child, this.title});
+  const MainLayout({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+    required this.child,
+    required this.menuItems,
+    this.title,
+  });
 
   Future<void> _sair(BuildContext context) async {
     await context.read<AuthProvider>().logout();
@@ -43,15 +52,9 @@ class MainLayout extends StatelessWidget {
         final isWeb = constraints.maxWidth > 800;
         final auth = context.watch<AuthProvider>();
 
-        // ✅ CORRIGIDO: null-safety no `nome`
         final usuario = auth.usuario;
         final nome = (usuario?.nome?.isNotEmpty == true) ? usuario!.nome! : (usuario?.email ?? 'Usuário');
-
-        // ✅ CORRIGIDO: agora `nome` é garantidamente String não-nulo
         final inicial = nome.isNotEmpty ? nome[0].toUpperCase() : 'U';
-
-        // ✅ CORRIGIDO: depende do campo `role` existir no UsuarioModel
-        // Se NÃO existir, use: final role = usuario?.email ?? '';
         final role = usuario?.role ?? '';
 
         if (isWeb) {
@@ -82,56 +85,29 @@ class MainLayout extends StatelessWidget {
                               width: double.infinity,
                               fit: BoxFit.fitWidth,
                               filterQuality: FilterQuality.high,
-                              errorBuilder: (_, _, _) => const Text(
+                              errorBuilder: (_, __, ___) => const Text(
                                 'OpenERP',
                                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
                               ),
                             ),
                           ),
-                        const SizedBox(height: 20),
-                        _SideItem(
-                          icon: Icons.dashboard_outlined,
-                          label: 'Dashboard',
-                          compact: recolhida,
-                          selected: currentIndex == 0,
-                          onTap: () => onTap(0),
+                        const SizedBox(height: 12),
+                        Expanded(
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemCount: menuItems.length,
+                            itemBuilder: (context, i) {
+                              final item = menuItems[i];
+                              return _SideItem(
+                                icon: item.icon,
+                                label: item.label,
+                                compact: recolhida,
+                                selected: currentIndex == i,
+                                onTap: () => onTap(i),
+                              );
+                            },
+                          ),
                         ),
-                        _SideItem(
-                          icon: Icons.shopping_cart_outlined,
-                          label: 'Pedidos',
-                          compact: recolhida,
-                          selected: currentIndex == 1,
-                          onTap: () => onTap(1),
-                        ),
-                        _SideItem(
-                          icon: Icons.people_outline,
-                          label: 'Clientes',
-                          compact: recolhida,
-                          selected: currentIndex == 2,
-                          onTap: () => onTap(2),
-                        ),
-                        _SideItem(
-                          icon: Icons.inventory_2_outlined,
-                          label: 'Produtos',
-                          compact: recolhida,
-                          selected: currentIndex == 3,
-                          onTap: () => onTap(3),
-                        ),
-                        _SideItem(
-                          icon: Icons.category_outlined,
-                          label: 'Categorias',
-                          compact: recolhida,
-                          selected: currentIndex == 4,
-                          onTap: () => onTap(4),
-                        ),
-                        _SideItem(
-                          icon: Icons.business_outlined,
-                          label: 'Empresas',
-                          compact: recolhida,
-                          selected: currentIndex == 5,
-                          onTap: () => onTap(5),
-                        ),
-                        const Spacer(),
                         Container(
                           height: 1,
                           color: Colors.white.withValues(alpha: 0.1),
@@ -153,63 +129,64 @@ class MainLayout extends StatelessWidget {
                           selected: false,
                           onTap: () => _sair(context),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                                  child: Center(
-                                    child: Text(
-                                      inicial,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
+                        if (!recolhida)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                                    child: Center(
+                                      child: Text(
+                                        inicial,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        nome,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          nome,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      // ✅ role agora é String não-nulo
-                                      Text(role, style: const TextStyle(color: Colors.white60, fontSize: 11)),
-                                    ],
+                                        Text(role, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
                         const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Text(
-                            'OpenERP by eTools',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 10),
+                        if (!recolhida)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Text(
+                              'OpenERP by eTools',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 10),
+                            ),
                           ),
-                        ),
                         const SizedBox(height: 16),
                       ],
                     ),
@@ -226,7 +203,7 @@ class MainLayout extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                title ?? _getTitle(currentIndex),
+                                title ?? (menuItems.isNotEmpty ? menuItems[currentIndex.clamp(0, menuItems.length - 1)].label : ''),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -287,9 +264,10 @@ class MainLayout extends StatelessWidget {
           );
         }
 
+        // Mobile: mesma lista de itens; BottomNav scrollável se muitos itens.
         return Scaffold(
           appBar: AppBar(
-            title: Text(title ?? _getTitle(currentIndex)),
+            title: Text(title ?? (menuItems.isNotEmpty ? menuItems[currentIndex.clamp(0, menuItems.length - 1)].label : '')),
             actions: [
               if (auth.hasMultipleTenants)
                 IconButton(
@@ -319,56 +297,35 @@ class MainLayout extends StatelessWidget {
               color: Colors.white,
               boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10)],
             ),
-            child: BottomNavigationBar(
-              currentIndex: currentIndex,
-              onTap: onTap,
-              type: BottomNavigationBarType.fixed,
-              backgroundColor: Colors.white,
-              selectedItemColor: AppColors.primary,
-              unselectedItemColor: AppColors.textGrey,
-              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.dashboard_outlined),
-                  activeIcon: Icon(Icons.dashboard),
-                  label: 'Dashboard',
+            child: SafeArea(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width),
+                  child: BottomNavigationBar(
+                    currentIndex: currentIndex.clamp(0, menuItems.isEmpty ? 0 : menuItems.length - 1),
+                    onTap: onTap,
+                    type: BottomNavigationBarType.fixed,
+                    backgroundColor: Colors.white,
+                    selectedItemColor: AppColors.primary,
+                    unselectedItemColor: AppColors.textGrey,
+                    selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
+                    items: [
+                      for (final item in menuItems)
+                        BottomNavigationBarItem(
+                          icon: Icon(item.icon),
+                          activeIcon: Icon(item.icon),
+                          label: item.label,
+                        ),
+                    ],
+                  ),
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.shopping_cart_outlined),
-                  activeIcon: Icon(Icons.shopping_cart),
-                  label: 'Pedidos',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.people_outline),
-                  activeIcon: Icon(Icons.people),
-                  label: 'Clientes',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.inventory_2_outlined),
-                  activeIcon: Icon(Icons.inventory_2),
-                  label: 'Produtos',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.category_outlined),
-                  activeIcon: Icon(Icons.category),
-                  label: 'Categorias',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.business_outlined),
-                  activeIcon: Icon(Icons.business),
-                  label: 'Empresas',
-                ),
-              ],
+              ),
             ),
           ),
         );
       },
     );
-  }
-
-  String _getTitle(int i) {
-    const titles = ['Dashboard', 'Pedidos', 'Clientes', 'Produtos', 'Categorias', 'Empresas'];
-    return titles[i.clamp(0, titles.length - 1)];
   }
 }
 

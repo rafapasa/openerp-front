@@ -1,4 +1,6 @@
 // lib/presentation/pages/pages.dart
+export 'agenda/agenda_page.dart';
+export 'atendimentos/atendimentos_page.dart';
 export 'auth/login_page.dart';
 export 'clientes/clientes_page.dart';
 export 'dashboard/dashboard_page.dart';

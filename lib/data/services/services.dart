@@ -1,5 +1,7 @@
 // lib/data/services/services.dart
 export 'api_service.dart';
+export 'agenda_service.dart';
+export 'atendimento_service.dart';
 export 'auth_service.dart';
 export 'cliente_service.dart';
 export 'dashboard_service.dart';

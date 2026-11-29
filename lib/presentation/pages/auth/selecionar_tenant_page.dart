@@ -1,5 +1,4 @@
 // lib/presentation/pages/auth/selecionar_tenant_page.dart
-// Refatorado eTools
 import 'package:flutter/material.dart';
 import 'package:front_openerp/data/models/models.dart';
 import 'package:front_openerp/presentation/pages/auth/login_page.dart';
@@ -24,8 +23,8 @@ class SelecionarTenantPage extends StatelessWidget {
     final nomeExibicao = primeiroConta?.nome.isNotEmpty == true
         ? primeiroConta!.nome
         : primeiroConta?.email.isNotEmpty == true
-        ? primeiroConta!.email
-        : usuario?.nome ?? usuario?.email ?? 'Usuário';
+            ? primeiroConta!.email
+            : usuario?.nome ?? usuario?.email ?? 'Usuário';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -42,7 +41,6 @@ class SelecionarTenantPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -88,22 +86,22 @@ class SelecionarTenantPage extends StatelessWidget {
                       ? GridView.builder(
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            childAspectRatio: 2.2,
+                            childAspectRatio: 2.0,
                             crossAxisSpacing: 12,
                             mainAxisSpacing: 12,
                           ),
                           itemCount: contas.length,
                           itemBuilder: (context, index) => _ContaCard(
                             conta: contas[index],
-                            onTap: () => _selecionarEmpresa(context, contas[index].tenant.id),
+                            onTap: () => _selecionarConta(context, contas[index]),
                           ),
                         )
                       : ListView.separated(
                           itemCount: contas.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 12),
+                          separatorBuilder: (_, __) => const SizedBox(height: 12),
                           itemBuilder: (context, index) => _ContaCard(
                             conta: contas[index],
-                            onTap: () => _selecionarEmpresa(context, contas[index].tenant.id),
+                            onTap: () => _selecionarConta(context, contas[index]),
                           ),
                         ),
                 ),
@@ -137,8 +135,10 @@ class SelecionarTenantPage extends StatelessWidget {
     );
   }
 
-  Future<void> _selecionarEmpresa(BuildContext context, int? tenantId) async {
-    if (tenantId == null) {
+  Future<void> _selecionarConta(BuildContext context, LoginConta conta) async {
+    final authProvider = context.read<AuthProvider>();
+    final tenantId = conta.tenant.id;
+    if (tenantId == null || tenantId == 0) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -151,7 +151,7 @@ class SelecionarTenantPage extends StatelessWidget {
       return;
     }
 
-    final authProvider = context.read<AuthProvider>();
+    // Ativa pela conta em memória (mantém segmento do login).
     final success = await authProvider.selectTenant(tenantId);
 
     if (success && context.mounted) {
@@ -182,6 +182,7 @@ class _ContaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pessoa = conta.nome.isNotEmpty ? conta.nome : conta.email;
+    final segmento = (conta.tenant.segmento ?? '').trim();
 
     return Container(
       decoration: AppTheme.cardDecoration,
@@ -214,14 +215,43 @@ class _ContaCard extends StatelessWidget {
                       '${conta.tenant.id} - ${conta.tenant.nome}',
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
-                    const SizedBox(height: 2),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(20)),
-                      child: Text(
-                        conta.roleLabel,
-                        style: const TextStyle(fontSize: 11, color: AppColors.primary, fontWeight: FontWeight.w600),
-                      ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            conta.roleLabel,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (segmento.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFECFDF5),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              segmento,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF059669),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     if (conta.email.isNotEmpty) ...[
                       const SizedBox(height: 4),

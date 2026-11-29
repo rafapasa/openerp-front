@@ -12,6 +12,7 @@ class ClienteService {
     int limit = 20,
     String? nome,
     String? telefone,
+    Map<String, dynamic>? extraFilters,
   }) async {
     final queryParams = <String, dynamic>{
       'page': page,
@@ -19,6 +20,17 @@ class ClienteService {
       if (nome != null && nome.isNotEmpty) 'nome': nome,
       if (telefone != null && telefone.isNotEmpty) 'telefone': telefone,
     };
+    if (extraFilters != null) {
+      for (final e in extraFilters.entries) {
+        if (e.value == null) continue;
+        // bool → 1/0 para filtros de flag no back
+        if (e.value is bool) {
+          queryParams[e.key] = e.value == true ? '1' : '0';
+        } else {
+          queryParams[e.key] = e.value;
+        }
+      }
+    }
 
     final response = await _apiService.get('/clientes', queryParameters: queryParams);
     final paginated = JsonHelper.extractPaginated(response.data);
@@ -48,6 +60,10 @@ class ClienteService {
     String? nomePerfil,
     String? email,
     String? inscricaoFederal,
+    bool? ehPaciente,
+    bool? ehProfissional,
+    bool? ehFuncionario,
+    bool? ehFornecedor,
   }) async {
     final response = await _apiService.post(
       '/clientes',
@@ -58,6 +74,10 @@ class ClienteService {
         if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
         if (inscricaoFederal != null && inscricaoFederal.trim().isNotEmpty)
           'inscricao_federal': inscricaoFederal.trim(),
+        if (ehPaciente != null) 'eh_paciente': ehPaciente,
+        if (ehProfissional != null) 'eh_profissional': ehProfissional,
+        if (ehFuncionario != null) 'eh_funcionario': ehFuncionario,
+        if (ehFornecedor != null) 'eh_fornecedor': ehFornecedor,
       },
     );
     final map = response.data is Map ? JsonHelper.asMap(response.data) : <String, dynamic>{};

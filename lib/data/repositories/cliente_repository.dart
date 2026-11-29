@@ -8,21 +8,20 @@ class ClienteRepository {
 
   ClienteRepository(this._clienteService);
 
-  // ============================================================
-  // 📋 Listar Clientes (com cache)
-  // ============================================================
   Future<PaginatedResponse<ClienteModel>> getClientes({
     int page = 1,
     int limit = 20,
     String? nome,
     String? telefone,
+    Map<String, dynamic>? extraFilters,
     bool forceRefresh = false,
   }) async {
-    // Cache apenas para página 1 sem filtros
+    final hasExtra = extraFilters != null && extraFilters.isNotEmpty;
     if (!forceRefresh &&
         page == 1 &&
         nome == null &&
         telefone == null &&
+        !hasExtra &&
         LocalStorage.isCacheValid(LocalStorage.clientesKey)) {
       final cached = LocalStorage.getData<List<dynamic>>(LocalStorage.clientesKey);
       if (cached != null) {
@@ -31,19 +30,22 @@ class ClienteRepository {
       }
     }
 
-    // Buscar da API
     try {
-      final clientes = await _clienteService.getClientes(page: page, limit: limit, nome: nome, telefone: telefone);
+      final clientes = await _clienteService.getClientes(
+        page: page,
+        limit: limit,
+        nome: nome,
+        telefone: telefone,
+        extraFilters: extraFilters,
+      );
 
-      // Salvar no cache apenas para página 1
-      if (page == 1 && nome == null && telefone == null) {
+      if (page == 1 && nome == null && telefone == null && !hasExtra) {
         await LocalStorage.saveData(LocalStorage.clientesKey, clientes.data.map((e) => e.toJson()).toList());
       }
 
       return clientes;
     } catch (e) {
-      // Se falhou e tem cache, usar cache
-      if (page == 1) {
+      if (page == 1 && !hasExtra) {
         final cached = LocalStorage.getData<List<dynamic>>(LocalStorage.clientesKey);
         if (cached != null) {
           final data = cached.map((e) => ClienteModel.fromJson(e as Map<String, dynamic>)).toList();
@@ -54,11 +56,7 @@ class ClienteRepository {
     }
   }
 
-  // ============================================================
-  // 🔍 Buscar Cliente por ID
-  // ============================================================
   Future<ClienteModel> getClienteById(int id) async {
-    // Verificar se está no cache
     final cached = LocalStorage.getData<List<dynamic>>(LocalStorage.clientesKey);
     if (cached != null) {
       try {
@@ -66,19 +64,15 @@ class ClienteRepository {
         if (cliente != null) {
           return ClienteModel.fromJson(cliente as Map<String, dynamic>);
         }
-      } catch (e) {
-        // Não encontrado, buscar da API
-      }
+      } catch (_) {}
     }
 
-    // Buscar da API
     try {
       return await _clienteService.getClienteById(id);
     } catch (e) {
-      // Se falhou e tem cache, usar mesmo assim
-      final cached = LocalStorage.getData<List<dynamic>>(LocalStorage.clientesKey);
-      if (cached != null) {
-        final cliente = cached.firstWhere((e) => e['id'] == id, orElse: () => null);
+      final cached2 = LocalStorage.getData<List<dynamic>>(LocalStorage.clientesKey);
+      if (cached2 != null) {
+        final cliente = cached2.firstWhere((e) => e['id'] == id, orElse: () => null);
         if (cliente != null) {
           return ClienteModel.fromJson(cliente as Map<String, dynamic>);
         }
@@ -87,9 +81,6 @@ class ClienteRepository {
     }
   }
 
-  // ============================================================
-  // 🗑️ Limpar cache
-  // ============================================================
   Future<List<EnderecoModel>> getEnderecosByCliente(int clienteId) {
     return _clienteService.getEnderecosByCliente(clienteId);
   }
@@ -100,6 +91,10 @@ class ClienteRepository {
     String? nomePerfil,
     String? email,
     String? inscricaoFederal,
+    bool? ehPaciente,
+    bool? ehProfissional,
+    bool? ehFuncionario,
+    bool? ehFornecedor,
   }) {
     return _clienteService.createCliente(
       nome: nome,
@@ -107,6 +102,10 @@ class ClienteRepository {
       nomePerfil: nomePerfil,
       email: email,
       inscricaoFederal: inscricaoFederal,
+      ehPaciente: ehPaciente,
+      ehProfissional: ehProfissional,
+      ehFuncionario: ehFuncionario,
+      ehFornecedor: ehFornecedor,
     );
   }
 
