@@ -1,6 +1,7 @@
 // lib/presentation/pages/produtos/produtos_page.dart
 // Refatorado eTools - Responsivo
 import 'package:flutter/material.dart';
+import 'package:openerp_front/presentation/pages/produtos/novo_produto_dialog.dart';
 import 'package:openerp_front/presentation/pages/produtos/produto_detalhe_modal.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:intl/intl.dart';
@@ -94,7 +95,7 @@ class _ProdutosPageState extends State<ProdutosPage> {
                   if (isWeb) ...[
                     const SizedBox(width: 12),
                     FilledButton.icon(
-                      onPressed: () {},
+                      onPressed: () => showNovoProdutoDialog(context),
                       icon: const Icon(Icons.add, size: 18),
                       label: const Text('Novo Produto'),
                       style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
@@ -122,7 +123,7 @@ class _ProdutosPageState extends State<ProdutosPage> {
       floatingActionButton: isWeb
           ? null
           : FloatingActionButton.extended(
-              onPressed: () {},
+              onPressed: () => showNovoProdutoDialog(context),
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.add),

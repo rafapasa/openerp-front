@@ -1,7 +1,8 @@
-// Agenda: grade do dia + drag-and-drop para reagendar (sem sobreposição no mesmo profissional).
+// Agenda: grade do dia + drag-and-drop + clique para criar/editar.
 import 'package:flutter/material.dart';
 import 'package:openerp_front/core/helpers/snack_helper.dart';
 import 'package:openerp_front/data/models/agenda_model.dart';
+import 'package:openerp_front/presentation/pages/agenda/agenda_form_dialog.dart';
 import 'package:openerp_front/presentation/providers/agenda_provider.dart';
 import 'package:openerp_front/presentation/theme/app_colors.dart';
 import 'package:intl/intl.dart';
@@ -142,50 +143,68 @@ class _AgendaPageState extends State<AgendaPage> {
                         onAcceptWithDetails: (details) => _onDrop(details.data, slotStart),
                         builder: (context, candidate, rejected) {
                           final highlight = candidate.isNotEmpty;
-                          return Container(
-                            height: _slotHeight,
-                            margin: const EdgeInsets.only(bottom: 4),
-                            decoration: BoxDecoration(
-                              color: highlight ? AppColors.primary.withValues(alpha: 0.08) : Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: highlight ? AppColors.primary : AppColors.border,
+                          return InkWell(
+                            onTap: noSlot.isEmpty
+                                ? () => showAgendaFormDialog(context, slotInicio: slotStart)
+                                : null,
+                            child: Container(
+                              height: _slotHeight,
+                              margin: const EdgeInsets.only(bottom: 4),
+                              decoration: BoxDecoration(
+                                color: highlight ? AppColors.primary.withValues(alpha: 0.08) : Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: highlight ? AppColors.primary : AppColors.border,
+                                ),
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 56,
-                                  child: Text(
-                                    label,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 56,
+                                    child: Text(
+                                      label,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                                    ),
                                   ),
-                                ),
-                                Expanded(
-                                  child: noSlot.isEmpty
-                                      ? const SizedBox.shrink()
-                                      : ListView(
-                                          scrollDirection: Axis.horizontal,
-                                          children: [
-                                            for (final a in noSlot)
-                                              LongPressDraggable<AgendaModel>(
-                                                data: a,
-                                                feedback: Material(
-                                                  elevation: 6,
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  child: _AgendaChip(agenda: a, color: _statusColor(a.status), width: 160),
+                                  Expanded(
+                                    child: noSlot.isEmpty
+                                        ? const SizedBox.shrink()
+                                        : ListView(
+                                            scrollDirection: Axis.horizontal,
+                                            children: [
+                                              for (final a in noSlot)
+                                                LongPressDraggable<AgendaModel>(
+                                                  data: a,
+                                                  feedback: Material(
+                                                    elevation: 6,
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    child: _AgendaChip(
+                                                      agenda: a,
+                                                      color: _statusColor(a.status),
+                                                      width: 160,
+                                                    ),
+                                                  ),
+                                                  childWhenDragging: Opacity(
+                                                    opacity: 0.35,
+                                                    child: _AgendaChip(
+                                                      agenda: a,
+                                                      color: _statusColor(a.status),
+                                                    ),
+                                                  ),
+                                                  child: GestureDetector(
+                                                    onTap: () => showAgendaFormDialog(context, existing: a),
+                                                    child: _AgendaChip(
+                                                      agenda: a,
+                                                      color: _statusColor(a.status),
+                                                    ),
+                                                  ),
                                                 ),
-                                                childWhenDragging: Opacity(
-                                                  opacity: 0.35,
-                                                  child: _AgendaChip(agenda: a, color: _statusColor(a.status)),
-                                                ),
-                                                child: _AgendaChip(agenda: a, color: _statusColor(a.status)),
-                                              ),
-                                          ],
-                                        ),
-                                ),
-                              ],
+                                            ],
+                                          ),
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         },
@@ -196,7 +215,7 @@ class _AgendaPageState extends State<AgendaPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showSavedSnack(context, message: 'Formulário de nova agenda em breve'),
+        onPressed: () => showAgendaFormDialog(context, slotInicio: DateTime.now()),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),

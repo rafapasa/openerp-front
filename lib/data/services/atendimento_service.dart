@@ -7,13 +7,17 @@ class AtendimentoService {
   final ApiService _api;
   AtendimentoService(this._api);
 
-  /// GET /atendimentos — filtros dinâmicos (paciente_cliente_id, etc.).
+  /// GET /atendimentos — back exige paciente_id.
   Future<PaginatedResponse<AtendimentoModel>> list({
+    required int pacienteId,
     int page = 1,
     int limit = 20,
-    Map<String, dynamic>? filters,
   }) async {
-    final q = <String, dynamic>{'page': page, 'limit': limit, ...?filters};
+    final q = <String, dynamic>{
+      'page': page,
+      'limit': limit,
+      'paciente_id': pacienteId,
+    };
     final response = await _api.get('/atendimentos', queryParameters: q);
     final paginated = JsonHelper.extractPaginated(response.data);
     return PaginatedResponse<AtendimentoModel>.fromJson(

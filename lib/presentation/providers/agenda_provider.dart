@@ -45,13 +45,13 @@ class AgendaProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final inicio = _dia.toIso8601String();
-      final fim = _dia.add(const Duration(days: 1)).toIso8601String();
+      // Back: query de/ate → filters inicio__gte / inicio__lte
+      final inicio = DateTime(_dia.year, _dia.month, _dia.day).toUtc().toIso8601String();
+      final fim = DateTime(_dia.year, _dia.month, _dia.day, 23, 59, 59).toUtc().toIso8601String();
       final filters = <String, dynamic>{
-        // back usa filtros dinâmicos; nomes comuns
-        'inicio_gte': inicio,
-        'inicio_lt': fim,
-        if (_profissionalFiltro != null) 'profissional_cliente_id': _profissionalFiltro,
+        'de': inicio,
+        'ate': fim,
+        if (_profissionalFiltro != null) 'profissional_id': _profissionalFiltro,
       };
       final res = await _service.list(page: 1, limit: 200, filters: filters);
       _itens = res.data;
@@ -109,7 +109,6 @@ class AgendaProvider extends ChangeNotifier {
     }
   }
 
-  /// Reagenda por drag-and-drop (mesmo profissional, nova janela).
   Future<bool> reagendar(AgendaModel agenda, DateTime novoInicio) async {
     final dur = agenda.duracao;
     final novoFim = novoInicio.add(dur);

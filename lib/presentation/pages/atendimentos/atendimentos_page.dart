@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/providers/atendimento_provider.dart';
+import 'package:openerp_front/presentation/providers/cliente_provider.dart';
 import 'package:openerp_front/presentation/theme/app_colors.dart';
 import 'package:openerp_front/presentation/theme/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+/// Lista atendimentos por paciente (back exige paciente_id).
 class AtendimentosPage extends StatefulWidget {
   const AtendimentosPage({super.key});
 
@@ -14,16 +17,33 @@ class AtendimentosPage extends StatefulWidget {
 
 class _AtendimentosPageState extends State<AtendimentosPage> {
   final _scroll = ScrollController();
+  List<ClienteModel> _pacientes = [];
+  bool _loadingPacientes = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => context.read<AtendimentoProvider>().load());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadPacientes());
     _scroll.addListener(() {
       if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 80) {
         context.read<AtendimentoProvider>().loadMore();
       }
     });
+  }
+
+  Future<void> _loadPacientes() async {
+    setState(() => _loadingPacientes = true);
+    try {
+      final cp = context.read<ClienteProvider>();
+      await cp.loadClientes(forceRefresh: true, extraFilters: {'eh_paciente': true});
+      if (!mounted) return;
+      setState(() {
+        _pacientes = List<ClienteModel>.from(cp.clientes);
+        _loadingPacientes = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingPacientes = false);
+    }
   }
 
   @override
@@ -39,90 +59,165 @@ class _AtendimentosPageState extends State<AtendimentosPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: provider.isLoading && provider.itens.isEmpty
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-          : provider.error != null && provider.itens.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(provider.error!, style: const TextStyle(color: AppColors.error)),
-                  const SizedBox(height: 12),
-                  FilledButton(onPressed: () => provider.load(force: true), child: const Text('Tentar novamente')),
-                ],
-              ),
-            )
-          : provider.itens.isEmpty
-          ? const Center(child: Text('Nenhum atendimento encontrado'))
-          : RefreshIndicator(
-              color: AppColors.primary,
-              onRefresh: () => provider.load(force: true),
-              child: ListView.separated(
-                controller: _scroll,
-                padding: const EdgeInsets.all(16),
-                itemCount: provider.itens.length + (provider.hasMore ? 1 : 0),
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, i) {
-                  if (i >= provider.itens.length) {
-                    return const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
-                    );
-                  }
-                  final a = provider.itens[i];
-                  final status = a.finalizado
-                      ? 'Finalizado'
-                      : a.emAndamento
-                      ? 'Em andamento'
-                      : 'Registrado';
-                  return Container(
-                    decoration: AppTheme.cardDecoration,
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                          child: const Icon(Icons.medical_services_outlined, color: AppColors.primary),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Atendimento #${a.id}',
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Paciente #${a.pacienteClienteId} · Prof. #${a.profissionalClienteId}',
-                                style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
-                              ),
-                              if (a.iniciadoEm != null)
-                                Text(
-                                  'Início: ${df.format(a.iniciadoEm!)}',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
-                                ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            status,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary),
-                          ),
-                        ),
-                      ],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Paciente',
+                      border: OutlineInputBorder(),
+                      isDense: true,
                     ),
-                  );
-                },
-              ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<int?>(
+                        isExpanded: true,
+                        value: provider.pacienteId,
+                        hint: Text(_loadingPacientes ? 'Carregando...' : 'Selecione o paciente'),
+                        items: [
+                          const DropdownMenuItem<int?>(value: null, child: Text('— selecionar —')),
+                          ..._pacientes.map(
+                            (p) => DropdownMenuItem<int?>(
+                              value: p.id,
+                              child: Text('${p.id} · ${p.nome}', overflow: TextOverflow.ellipsis),
+                            ),
+                          ),
+                        ],
+                        onChanged: (id) => context.read<AtendimentoProvider>().setPaciente(id),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Atualizar',
+                  onPressed: provider.pacienteId == null ? null : () => provider.load(force: true),
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
             ),
+          ),
+          Expanded(
+            child: provider.pacienteId == null
+                ? const Center(
+                    child: Text(
+                      'Selecione um paciente para listar os atendimentos.\n'
+                      '(A API exige paciente_id.)',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textGrey),
+                    ),
+                  )
+                : provider.isLoading && provider.itens.isEmpty
+                    ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                    : provider.error != null && provider.itens.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(provider.error!, style: const TextStyle(color: AppColors.error)),
+                                const SizedBox(height: 12),
+                                FilledButton(
+                                  onPressed: () => provider.load(force: true),
+                                  child: const Text('Tentar novamente'),
+                                ),
+                              ],
+                            ),
+                          )
+                        : provider.itens.isEmpty
+                            ? const Center(child: Text('Nenhum atendimento para este paciente'))
+                            : RefreshIndicator(
+                                color: AppColors.primary,
+                                onRefresh: () => provider.load(force: true),
+                                child: ListView.separated(
+                                  controller: _scroll,
+                                  padding: const EdgeInsets.all(16),
+                                  itemCount: provider.itens.length + (provider.hasMore ? 1 : 0),
+                                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                                  itemBuilder: (context, i) {
+                                    if (i >= provider.itens.length) {
+                                      return const Padding(
+                                        padding: EdgeInsets.all(16),
+                                        child: Center(
+                                          child: CircularProgressIndicator(color: AppColors.primary),
+                                        ),
+                                      );
+                                    }
+                                    final a = provider.itens[i];
+                                    final status = a.finalizado
+                                        ? 'Finalizado'
+                                        : a.emAndamento
+                                            ? 'Em andamento'
+                                            : 'Registrado';
+                                    return Container(
+                                      decoration: AppTheme.cardDecoration,
+                                      padding: const EdgeInsets.all(16),
+                                      child: Row(
+                                        children: [
+                                          CircleAvatar(
+                                            backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+                                            child: const Icon(
+                                              Icons.medical_services_outlined,
+                                              color: AppColors.primary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Atendimento #${a.id}',
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                    fontSize: 15,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  'Paciente #${a.pacienteClienteId} · Prof. #${a.profissionalClienteId}',
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: AppColors.textGrey,
+                                                  ),
+                                                ),
+                                                if (a.iniciadoEm != null)
+                                                  Text(
+                                                    'Início: ${df.format(a.iniciadoEm!)}',
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      color: AppColors.textGrey,
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primary.withValues(alpha: 0.1),
+                                              borderRadius: BorderRadius.circular(20),
+                                            ),
+                                            child: Text(
+                                              status,
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+          ),
+        ],
+      ),
     );
   }
 }

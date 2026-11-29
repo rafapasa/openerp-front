@@ -1,8 +1,4 @@
 // Configuração de menu por segmento.
-// Espelha lib/core/config/menu_config.json — altere os dois juntos.
-// roles: se não vazio, item só aparece se role do usuário estiver na lista.
-// filter: query params enviados à listagem (ex.: eh_paciente=true).
-
 import 'package:flutter/material.dart';
 
 class MenuItemDef {
@@ -43,7 +39,6 @@ class MenuGroupDef {
   });
 }
 
-/// Menus por segmento. Chave `default` = demais segmentos.
 const Map<String, List<MenuGroupDef>> kMenuBySegmento = {
   'default': [
     MenuGroupDef(
@@ -100,7 +95,7 @@ const Map<String, List<MenuGroupDef>> kMenuBySegmento = {
         MenuItemDef(
           id: 'pacientes',
           label: 'Pacientes',
-          icon: Icons.personal_injury_outlined,
+          icon: Icons.person_outline,
           route: 'clientes',
           title: 'Pacientes',
           filter: {'eh_paciente': true},
@@ -116,7 +111,7 @@ const Map<String, List<MenuGroupDef>> kMenuBySegmento = {
         MenuItemDef(
           id: 'funcionarios',
           label: 'Funcionários',
-          icon: Icons.groups_outlined,
+          icon: Icons.people_outline,
           route: 'clientes',
           title: 'Funcionários',
           filter: {'eh_funcionario': true},
@@ -152,7 +147,6 @@ const Map<String, List<MenuGroupDef>> kMenuBySegmento = {
   ],
 };
 
-/// Resolve grupos de menu para o segmento + role.
 List<MenuGroupDef> menuGroupsFor({String? segmento, String? role}) {
   final key = (segmento ?? '').toLowerCase().trim();
   final groups = kMenuBySegmento[key] ?? kMenuBySegmento['default']!;
@@ -168,7 +162,6 @@ List<MenuGroupDef> menuGroupsFor({String? segmento, String? role}) {
       .toList();
 }
 
-/// Lista plana de itens (ordem do menu) para índice / BottomNav.
 List<MenuItemDef> menuItemsFlat({String? segmento, String? role}) {
   return menuGroupsFor(segmento: segmento, role: role).expand((g) => g.items).toList();
 }
