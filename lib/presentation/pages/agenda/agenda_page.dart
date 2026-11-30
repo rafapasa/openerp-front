@@ -43,9 +43,8 @@ class _AgendaPageState extends State<AgendaPage> {
     final prov = context.read<AgendaProvider>();
     if (prov.profissionalFiltro == null && _profissionais.length == 1) {
       prov.setProfissionalFiltro(_profissionais.first.id);
-    } else {
-      prov.load();
     }
+    // Dados só após clicar em Buscar.
   }
 
   bool get _isAdmin {
@@ -167,13 +166,11 @@ class _AgendaPageState extends State<AgendaPage> {
             elevation: 1,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 10,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SizedBox(
-                    width: 260,
+                  Expanded(
+                    flex: 3,
                     child: InputDecorator(
                       decoration: const InputDecoration(
                         labelText: 'Profissional *',
@@ -202,25 +199,34 @@ class _AgendaPageState extends State<AgendaPage> {
                       ),
                     ),
                   ),
-                  _DateChip(
-                    label: 'Início',
-                    value: df.format(provider.dataInicio),
-                    onTap: () => _pickDate(initial: provider.dataInicio, onPicked: provider.setDataInicio),
-                  ),
-                  _DateChip(
-                    label: 'Fim',
-                    value: df.format(provider.dataFim),
-                    onTap: () => _pickDate(initial: provider.dataFim, onPicked: provider.setDataFim),
-                  ),
-                  const Text(
-                    'Máx. 30 dias',
-                    style: TextStyle(fontSize: 11, color: AppColors.textGrey),
-                  ),
-                  if (!admin && provider.profissionalFiltro != null)
-                    const Text(
-                      'Profissional bloqueado (somente admin altera)',
-                      style: TextStyle(fontSize: 11, color: AppColors.textGrey),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: _DateChip(
+                      label: 'Início',
+                      value: df.format(provider.dataInicio),
+                      onTap: () => _pickDate(initial: provider.dataInicio, onPicked: provider.setDataInicio),
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 2,
+                    child: _DateChip(
+                      label: 'Fim',
+                      value: df.format(provider.dataFim),
+                      onTap: () => _pickDate(initial: provider.dataFim, onPicked: provider.setDataFim),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    onPressed: provider.filtrosValidos ? () => provider.load() : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                    icon: const Icon(Icons.search, size: 18),
+                    label: const Text('Buscar'),
+                  ),
                 ],
               ),
             ),

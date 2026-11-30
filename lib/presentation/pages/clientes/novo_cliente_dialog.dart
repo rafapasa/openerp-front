@@ -8,17 +8,42 @@ import 'package:provider/provider.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_section_card.dart';
 
-Future<ClienteModel?> showNovoClienteDialog(BuildContext context, {String nomeInicial = ''}) {
+Future<ClienteModel?> showNovoClienteDialog(
+  BuildContext context, {
+  String nomeInicial = '',
+  bool? ehPaciente,
+  bool? ehProfissional,
+  bool? ehFuncionario,
+  String titulo = 'Novo cliente',
+}) {
   return showDialog<ClienteModel>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => NovoClienteDialog(nomeInicial: nomeInicial),
+    builder: (_) => NovoClienteDialog(
+      nomeInicial: nomeInicial,
+      ehPaciente: ehPaciente,
+      ehProfissional: ehProfissional,
+      ehFuncionario: ehFuncionario,
+      titulo: titulo,
+    ),
   );
 }
 
 class NovoClienteDialog extends StatefulWidget {
   final String nomeInicial;
-  const NovoClienteDialog({super.key, this.nomeInicial = ''});
+  final bool? ehPaciente;
+  final bool? ehProfissional;
+  final bool? ehFuncionario;
+  final String titulo;
+
+  const NovoClienteDialog({
+    super.key,
+    this.nomeInicial = '',
+    this.ehPaciente,
+    this.ehProfissional,
+    this.ehFuncionario,
+    this.titulo = 'Novo cliente',
+  });
 
   @override
   State<NovoClienteDialog> createState() => _NovoClienteDialogState();
@@ -126,13 +151,16 @@ class _NovoClienteDialogState extends State<NovoClienteDialog> {
       };
     }
     final criado = await context.read<ClienteProvider>().createCliente(
-      nome: _nome.text.trim(),
-      telefone: _telefone.text.trim(),
-      nomePerfil: _nomePerfil.text.trim(),
-      email: _email.text.trim(),
-      inscricaoFederal: _doc.text.trim(),
-      endereco: endereco,
-    );
+          nome: _nome.text.trim(),
+          telefone: _telefone.text.trim(),
+          nomePerfil: _nomePerfil.text.trim(),
+          email: _email.text.trim(),
+          inscricaoFederal: _doc.text.trim(),
+          endereco: endereco,
+          ehPaciente: widget.ehPaciente,
+          ehProfissional: widget.ehProfissional,
+          ehFuncionario: widget.ehFuncionario,
+        );
     if (!mounted) return;
     setState(() => _saving = false);
     if (criado == null) {
@@ -174,8 +202,8 @@ class _NovoClienteDialogState extends State<NovoClienteDialog> {
             children: [
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('Novo cliente', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Expanded(
+                    child: Text(widget.titulo, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                   ),
                   IconButton(onPressed: _saving ? null : () => Navigator.pop(context), icon: const Icon(Icons.close)),
                 ],

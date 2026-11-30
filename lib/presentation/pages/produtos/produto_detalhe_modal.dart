@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:openerp_front/presentation/widgets/viewport_box.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/core/helpers/snack_helper.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
@@ -7,33 +6,40 @@ import 'package:openerp_front/presentation/theme/app_colors.dart';
 import 'package:openerp_front/presentation/pages/produtos/produto_token_tab.dart';
 import 'package:openerp_front/presentation/pages/produtos/uso_nn_combo.dart';
 import 'package:openerp_front/presentation/widgets/app_section_card.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 Future<void> showProdutoDetalheModal(BuildContext context, int produtoId) {
-  final isWide = MediaQuery.of(context).size.width >= 720;
+  final isWide = MediaQuery.sizeOf(context).width >= 720;
   if (isWide) {
     return showDialog(
       context: context,
+      useRootNavigator: true,
       barrierDismissible: true,
-      builder: (_) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: ConstrainedBox(
-          constraints: caixaDaJanela(context, maxWidth: 640),
-          child: ProdutoDetalheModal(produtoId: produtoId),
-        ),
-      ),
+      builder: (ctx) {
+        final size = MediaQuery.sizeOf(ctx);
+        final maxH = (size.height - 48).clamp(320.0, 820.0);
+        final maxW = (size.width - 48).clamp(320.0, 640.0);
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: SizedBox(
+            width: maxW,
+            height: maxH,
+            child: ProdutoDetalheModal(produtoId: produtoId),
+          ),
+        );
+      },
     );
   }
   return showModalBottomSheet(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (_) => SizedBox(
-      height: MediaQuery.of(context).size.height * 0.92,
+    builder: (ctx) => SizedBox(
+      height: MediaQuery.sizeOf(ctx).height * 0.92,
       child: ProdutoDetalheModal(produtoId: produtoId),
     ),
   );
@@ -56,9 +62,9 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
   bool _editando = false;
   String? _error;
 
-  late TextEditingController _nome;
-  late TextEditingController _descricao;
-  late TextEditingController _preco;
+  final _nome = TextEditingController();
+  final _descricao = TextEditingController();
+  final _preco = TextEditingController();
 
   final FocusNode _nomeFocus = FocusNode();
   final FocusNode _precoFocus = FocusNode();
@@ -77,29 +83,10 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     _tabController.dispose();
     _nomeFocus.dispose();
     _precoFocus.dispose();
-    if (_produto != null) {
-      _nome.removeListener(_onNomeChanged);
-      _preco.removeListener(_onPrecoChanged);
-      _nome.dispose();
-      _descricao.dispose();
-      _preco.dispose();
-    }
+    _nome.dispose();
+    _descricao.dispose();
+    _preco.dispose();
     super.dispose();
-  }
-
-  void _onNomeChanged() {
-    if (!_nomeInvalido) return;
-    if (_nome.text.trim().isNotEmpty) {
-      setState(() => _nomeInvalido = false);
-    }
-  }
-
-  void _onPrecoChanged() {
-    if (!_precoInvalido) return;
-    final preco = double.tryParse(_preco.text.replaceAll(',', '.'));
-    if (preco != null && preco > 0) {
-      setState(() => _precoInvalido = false);
-    }
   }
 
   Future<void> _load() async {
@@ -110,24 +97,24 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     final provider = context.read<ProdutoProvider>();
     final fetched = await provider.getProdutoById(widget.produtoId);
     if (!mounted) return;
+    if (fetched == null) {
+      setState(() {
+        _produto = null;
+        _loading = false;
+        _error = provider.error ?? 'Produto não encontrado';
+      });
+      return;
+    }
+    _nome.text = fetched.nome;
+    _descricao.text = fetched.descricao ?? '';
+    _preco.text = fetched.preco.toStringAsFixed(2).replaceAll('.', ',');
     setState(() {
       _produto = fetched;
       _loading = false;
-      if (_produto == null) _error = provider.error ?? 'Produto nao encontrado';
+      _editando = false;
+      _nomeInvalido = false;
+      _precoInvalido = false;
     });
-    if (_produto != null) _iniciarControllers();
-  }
-
-  void _iniciarControllers() {
-    final p = _produto;
-    if (p == null) return;
-    _nome = TextEditingController(text: p.nome);
-    _descricao = TextEditingController(text: p.descricao ?? '');
-    _preco = TextEditingController(text: p.preco.toStringAsFixed(2).replaceAll('.', ','));
-    _nome.addListener(_onNomeChanged);
-    _preco.addListener(_onPrecoChanged);
-    _nomeInvalido = false;
-    _precoInvalido = false;
   }
 
   Future<void> _salvar() async {
@@ -142,10 +129,10 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
       });
       if (!nomeOk) {
         _nomeFocus.requestFocus();
-        showErrorToast(context, message: 'Nome e obrigatorio');
+        showErrorToast(context, message: 'Nome é obrigatório');
       } else {
         _precoFocus.requestFocus();
-        showErrorToast(context, message: 'Preco invalido');
+        showErrorToast(context, message: 'Preço inválido');
       }
       return;
     }
@@ -188,6 +175,15 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     }
   }
 
+  String _fmtData(DateTime d) {
+    final dd = d.day.toString().padLeft(2, '0');
+    final mm = d.month.toString().padLeft(2, '0');
+    final yy = d.year.toString();
+    final hh = d.hour.toString().padLeft(2, '0');
+    final mi = d.minute.toString().padLeft(2, '0');
+    return '$dd/$mm/$yy $hh:$mi';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -211,16 +207,16 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
             child: _loading
                 ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : _error != null
-                ? Center(child: Text(_error!))
-                : _produto == null
-                ? const Center(child: Text('Produto nao encontrado'))
-                : TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _dadosTab(),
-                      ProdutoTokenTab(produtoId: widget.produtoId),
-                    ],
-                  ),
+                    ? Center(child: Text(_error!))
+                    : _produto == null
+                        ? const Center(child: Text('Produto não encontrado'))
+                        : TabBarView(
+                            controller: _tabController,
+                            children: [
+                              _dadosTab(),
+                              ProdutoTokenTab(produtoId: widget.produtoId),
+                            ],
+                          ),
           ),
           if (!_loading && _error == null && _produto != null) _footerAcoes(),
         ],
@@ -245,7 +241,11 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
                   p?.nome ?? 'Produto #${widget.produtoId}',
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                 ),
-                if (p != null) Text(p.precoFormatado, style: const TextStyle(color: AppColors.textGrey, fontSize: 12)),
+                if (p != null)
+                  Text(
+                    'R\$ ${p.preco.toStringAsFixed(2).replaceAll('.', ',')}',
+                    style: const TextStyle(color: AppColors.textGrey, fontSize: 12),
+                  ),
               ],
             ),
           ),
@@ -257,7 +257,7 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                p.disponivel ? 'Disponivel' : 'Indisponivel',
+                p.disponivel ? 'Disponível' : 'Indisponível',
                 style: TextStyle(
                   color: p.disponivel ? AppColors.success : AppColors.error,
                   fontWeight: FontWeight.w700,
@@ -271,19 +271,14 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
     );
   }
 
-  Widget _card({required String titulo, required Widget child}) {
-    return AppSectionCard(titulo: titulo, child: child);
-  }
-
   Widget _dadosTab() {
     final p = _produto!;
-    final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       children: [
-        _card(
-          titulo: 'Informacoes',
+        AppSectionCard(
+          titulo: 'Informações',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -301,7 +296,9 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
                       onPressed: _salvando
                           ? null
                           : () {
-                              _iniciarControllers();
+                              _nome.text = p.nome;
+                              _descricao.text = p.descricao ?? '';
+                              _preco.text = p.preco.toStringAsFixed(2).replaceAll('.', ',');
                               setState(() => _editando = false);
                             },
                       child: const Text('Cancelar'),
@@ -322,16 +319,10 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
                 ],
               ),
               const SizedBox(height: 8),
+              _campo('Nome', _nome, editando: _editando, focusNode: _nomeFocus, invalido: _nomeInvalido),
+              _campo('Descrição', _descricao, editando: _editando, maxLines: 2),
               _campo(
-                'Nome',
-                _nome,
-                editando: _editando,
-                focusNode: _nomeFocus,
-                invalido: _nomeInvalido,
-              ),
-              _campo('Descricao', _descricao, editando: _editando, maxLines: 2),
-              _campo(
-                'Preco (R\$)',
+                'Preço (R\$)',
                 _preco,
                 editando: _editando,
                 kb: TextInputType.number,
@@ -349,11 +340,11 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
                   children: [
                     const Icon(Icons.category_outlined, size: 18, color: AppColors.textGrey),
                     const SizedBox(width: 10),
-                    SizedBox(
+                    const SizedBox(
                       width: 110,
                       child: Text(
                         'Categoria',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black54),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black54),
                       ),
                     ),
                     Expanded(
@@ -366,25 +357,25 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
           ),
         ),
         const SizedBox(height: 10),
-        _card(
+        AppSectionCard(
           titulo: 'Disponibilidade',
           child: SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Disponivel', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Aparece no cardapio', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+            title: const Text('Disponível', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text('Aparece no catálogo', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
             value: p.disponivel,
             activeThumbColor: AppColors.accent,
             onChanged: (v) => _toggleDisponivel(v),
           ),
         ),
         const SizedBox(height: 10),
-        _card(
-          titulo: 'Informacoes',
+        AppSectionCard(
+          titulo: 'Registro',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _info('Criado em', dateFormat.format(p.createdAt)),
-              _info('Atualizado em', dateFormat.format(p.updatedAt)),
+              _info('Criado em', _fmtData(p.createdAt)),
+              _info('Atualizado em', _fmtData(p.updatedAt)),
               if (p.tenantId != null) _info('Tenant ID', p.tenantId.toString()),
             ],
           ),
@@ -461,14 +452,14 @@ class _ProdutoDetalheModalState extends State<ProdutoDetalheModal> with SingleTi
               onPressed: _salvando ? null : () => _toggleDisponivel(false),
               style: OutlinedButton.styleFrom(foregroundColor: AppColors.error),
               icon: const Icon(Icons.block, size: 18),
-              label: const Text('Marcar indisponivel'),
+              label: const Text('Marcar indisponível'),
             )
           else if (_produto != null)
             FilledButton.icon(
               onPressed: _salvando ? null : () => _toggleDisponivel(true),
               style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
               icon: const Icon(Icons.check_circle_outline, size: 18),
-              label: const Text('Marcar disponivel'),
+              label: const Text('Marcar disponível'),
             ),
         ],
       ),

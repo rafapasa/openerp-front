@@ -11,13 +11,11 @@ class AgendaProvider extends ChangeNotifier {
   bool _loading = false;
   String? _error;
 
-  /// Filtros obrigatórios para listar.
   DateTime _dataInicio = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   DateTime _dataFim = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
   int? _profissionalFiltro;
 
   AgendaViewMode _viewMode = AgendaViewMode.dia;
-  /// Âncora de navegação (dia/semana/mês).
   DateTime _ancora = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
 
   static const int maxPeriodoDias = 30;
@@ -32,8 +30,6 @@ class AgendaProvider extends ChangeNotifier {
   int? get profissionalFiltro => _profissionalFiltro;
   AgendaViewMode get viewMode => _viewMode;
   DateTime get ancora => _ancora;
-
-  /// Compat: “dia” ativo na grade diária.
   DateTime get dia => _ancora;
 
   bool get filtrosValidos {
@@ -82,7 +78,7 @@ class AgendaProvider extends ChangeNotifier {
 
   void setDia(DateTime d) => setAncora(d);
 
-  /// Define período (máx. 30 dias). Retorna mensagem de erro ou null.
+  /// Só atualiza filtros — não busca na API (usar [load] / botão Buscar).
   String? setPeriodo(DateTime inicio, DateTime fim) {
     final i = DateTime(inicio.year, inicio.month, inicio.day);
     final f = DateTime(fim.year, fim.month, fim.day);
@@ -91,11 +87,8 @@ class AgendaProvider extends ChangeNotifier {
     if (dias > maxPeriodoDias) return 'Período máximo: $maxPeriodoDias dias';
     _dataInicio = i;
     _dataFim = f;
-    if (_ancora.isBefore(i) || _ancora.isAfter(f)) {
-      _ancora = i;
-    }
+    if (_ancora.isBefore(i) || _ancora.isAfter(f)) _ancora = i;
     notifyListeners();
-    load();
     return null;
   }
 
@@ -110,7 +103,6 @@ class AgendaProvider extends ChangeNotifier {
     _dataFim = f;
     if (_ancora.isBefore(i) || _ancora.isAfter(f)) _ancora = i;
     notifyListeners();
-    load();
   }
 
   void setDataFim(DateTime d) {
@@ -124,13 +116,11 @@ class AgendaProvider extends ChangeNotifier {
     _dataFim = f;
     if (_ancora.isBefore(i) || _ancora.isAfter(f)) _ancora = i;
     notifyListeners();
-    load();
   }
 
   void setProfissionalFiltro(int? id) {
     _profissionalFiltro = id;
     notifyListeners();
-    load();
   }
 
   Future<void> load() async {
@@ -238,12 +228,10 @@ class AgendaProvider extends ChangeNotifier {
     }
   }
 
-  /// Segunda-feira da semana da âncora.
   DateTime get inicioSemana {
-    final wd = _ancora.weekday; // 1=seg .. 7=dom
+    final wd = _ancora.weekday;
     return _ancora.subtract(Duration(days: wd - 1));
   }
 
-  List<DateTime> get diasSemana =>
-      List.generate(7, (i) => inicioSemana.add(Duration(days: i)));
+  List<DateTime> get diasSemana => List.generate(7, (i) => inicioSemana.add(Duration(days: i)));
 }

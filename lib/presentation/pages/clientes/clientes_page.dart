@@ -1,8 +1,7 @@
 // lib/presentation/pages/clientes/clientes_page.dart
-// Refatorado eTools - Responsivo Web tabela + Mobile cards
-// Aceita título e filtro de papel (eh_paciente / eh_profissional / eh_funcionario).
 import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_detalhe_modal.dart';
+import 'package:openerp_front/presentation/pages/clientes/novo_cliente_dialog.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -10,8 +9,6 @@ import 'package:provider/provider.dart';
 import '../../../data/models/models.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
-
-import 'package:openerp_front/presentation/pages/clientes/novo_cliente_dialog.dart';
 
 class ClientesPage extends StatefulWidget {
   final String pageTitle;
@@ -84,6 +81,30 @@ class _ClientesPageState extends State<ClientesPage> {
     return t;
   }
 
+  Map<String, bool> get _roleFlags {
+    final f = widget.roleFilter ?? {};
+    return {
+      'ehPaciente': f['eh_paciente'] == true,
+      'ehProfissional': f['eh_profissional'] == true,
+      'ehFuncionario': f['eh_funcionario'] == true,
+    };
+  }
+
+  Future<void> _abrirNovo() async {
+    final flags = _roleFlags;
+    final criado = await showNovoClienteDialog(
+      context,
+      titulo: 'Novo $_singular',
+      ehPaciente: flags['ehPaciente'] == true ? true : null,
+      ehProfissional: flags['ehProfissional'] == true ? true : null,
+      ehFuncionario: flags['ehFuncionario'] == true ? true : null,
+    );
+    if (criado != null && mounted) {
+      await _loadData();
+      if (mounted) await showClienteDetalheModal(context, criado.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ClienteProvider>();
@@ -124,7 +145,7 @@ class _ClientesPageState extends State<ClientesPage> {
                   if (isWeb) ...[
                     const SizedBox(width: 12),
                     FilledButton.icon(
-                      onPressed: () => showNovoClienteDialog(context),
+                      onPressed: _abrirNovo,
                       icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
                       label: Text('Novo $_singular'),
                       style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
@@ -137,14 +158,16 @@ class _ClientesPageState extends State<ClientesPage> {
               child: provider.isLoading
                   ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                   : provider.error != null
-                  ? _buildError(provider.error!, context)
-                  : provider.clientes.isEmpty
-                  ? _buildEmpty()
-                  : RefreshIndicator(
-                      color: AppColors.primary,
-                      onRefresh: _refreshData,
-                      child: _cards ? _buildCards(provider) : (isWeb ? _buildWebTable(provider) : _buildMobileList(provider)),
-                    ),
+                      ? _buildError(provider.error!, context)
+                      : provider.clientes.isEmpty
+                          ? _buildEmpty()
+                          : RefreshIndicator(
+                              color: AppColors.primary,
+                              onRefresh: _refreshData,
+                              child: _cards
+                                  ? _buildCards(provider)
+                                  : (isWeb ? _buildWebTable(provider) : _buildMobileList(provider)),
+                            ),
             ),
           ],
         ),
@@ -152,7 +175,7 @@ class _ClientesPageState extends State<ClientesPage> {
       floatingActionButton: isWeb
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => showNovoClienteDialog(context),
+              onPressed: _abrirNovo,
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.add),
@@ -296,7 +319,7 @@ class _ClientesPageState extends State<ClientesPage> {
             child: ListView.separated(
               controller: _scrollController,
               itemCount: provider.clientes.length,
-              separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.borderLight),
+              separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.borderLight),
               itemBuilder: (context, index) {
                 final cliente = provider.clientes[index];
                 final dateFormat = DateFormat('dd/MM/yyyy');

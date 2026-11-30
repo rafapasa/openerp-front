@@ -72,7 +72,6 @@ class ClienteProvider extends ChangeNotifier {
     _setLoading(false);
   }
 
-  /// Define filtros de papel (eh_paciente etc.) e recarrega.
   Future<void> setRoleFilters(Map<String, dynamic>? filters) async {
     _extraFilters = filters == null ? null : Map<String, dynamic>.from(filters);
     await loadClientes(forceRefresh: true, nome: _nomeFilter, telefone: _telefoneFilter, extraFilters: _extraFilters);
@@ -109,17 +108,16 @@ class ClienteProvider extends ChangeNotifier {
 
   Future<ClienteModel?> getClienteById(int id) async {
     try {
-      try {
-        final cached = _clientes.firstWhere((c) => c.id == id);
-        return cached;
-      } catch (_) {
-        final cliente = await _clienteRepository.getClienteById(id);
-        if (!_clientes.any((c) => c.id == id)) {
-          _clientes.insert(0, cliente);
-          notifyListeners();
-        }
-        return cliente;
+      // Sempre busca na API para trazer flags (eh_paciente etc.) e dados atualizados.
+      final cliente = await _clienteRepository.getClienteById(id);
+      final index = _clientes.indexWhere((c) => c.id == id);
+      if (index >= 0) {
+        _clientes[index] = cliente;
+      } else {
+        _clientes.insert(0, cliente);
       }
+      notifyListeners();
+      return cliente;
     } catch (e) {
       _error = e.toString();
       notifyListeners();

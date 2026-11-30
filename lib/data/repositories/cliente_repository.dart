@@ -57,28 +57,8 @@ class ClienteRepository {
   }
 
   Future<ClienteModel> getClienteById(int id) async {
-    final cached = LocalStorage.getData<List<dynamic>>(LocalStorage.clientesKey);
-    if (cached != null) {
-      try {
-        final cliente = cached.firstWhere((e) => e['id'] == id, orElse: () => null);
-        if (cliente != null) {
-          return ClienteModel.fromJson(cliente as Map<String, dynamic>);
-        }
-      } catch (_) {}
-    }
-
-    try {
-      return await _clienteService.getClienteById(id);
-    } catch (e) {
-      final cached2 = LocalStorage.getData<List<dynamic>>(LocalStorage.clientesKey);
-      if (cached2 != null) {
-        final cliente = cached2.firstWhere((e) => e['id'] == id, orElse: () => null);
-        if (cliente != null) {
-          return ClienteModel.fromJson(cliente as Map<String, dynamic>);
-        }
-      }
-      rethrow;
-    }
+    // Sempre API — cache local pode não ter eh_paciente / flags.
+    return await _clienteService.getClienteById(id);
   }
 
   Future<List<EnderecoModel>> getEnderecosByCliente(int clienteId) {

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:openerp_front/core/config/menu_config.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_dados_tab.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_documentos_tab.dart';
@@ -6,6 +7,7 @@ import 'package:openerp_front/presentation/pages/clientes/cliente_pedidos_tab.da
 import 'package:openerp_front/presentation/pages/clientes/cliente_perfil_clinica_tab.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_profissional_tab.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_prontuario_tab.dart';
+import 'package:openerp_front/presentation/providers/auth_provider.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:openerp_front/presentation/theme/app_colors.dart';
 import 'package:provider/provider.dart';
@@ -65,17 +67,21 @@ class _ClienteDetalheModalState extends State<ClienteDetalheModal> with SingleTi
     super.dispose();
   }
 
+  bool get _isClinica {
+    final seg = context.read<AuthProvider>().usuario?.segmento;
+    return isSegmentoClinica(seg);
+  }
+
   List<_TabSpec> _tabsFor(ClienteModel c) {
     final tabs = <_TabSpec>[
       _TabSpec('Dados', Icons.person_outline, (ctx) => ClienteDadosTab(cliente: c, onSaved: _load)),
       _TabSpec('Pedidos', Icons.receipt_long_outlined, (ctx) => ClientePedidosTab(clienteId: widget.clienteId)),
     ];
-    if (c.ehPaciente) {
+    // Abas clínicas: só no segmento clinica (sempre, independente de flags).
+    if (_isClinica) {
       tabs.add(_TabSpec('Clínica', Icons.health_and_safety_outlined, (ctx) => ClientePerfilClinicaTab(clienteId: widget.clienteId)));
       tabs.add(_TabSpec('Prontuário', Icons.folder_shared_outlined, (ctx) => ClienteProntuarioTab(clienteId: widget.clienteId)));
       tabs.add(_TabSpec('Docs', Icons.description_outlined, (ctx) => ClienteDocumentosTab(clienteId: widget.clienteId)));
-    }
-    if (c.ehProfissional) {
       tabs.add(_TabSpec('Profissional', Icons.badge_outlined, (ctx) => ClienteProfissionalTab(clienteId: widget.clienteId)));
     }
     return tabs;
