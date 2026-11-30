@@ -12,3 +12,4 @@ export 'produtos/produtos_page.dart';
 export 'splash_page.dart';
 export 'tenants/tenants_page.dart';
 export 'tenants/form_tenant_page.dart';
+export 'documentos/documentos_templates_page.dart';

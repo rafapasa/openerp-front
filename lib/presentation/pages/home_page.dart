@@ -1,11 +1,12 @@
 // lib/presentation/pages/home_page.dart
 // Menu dinâmico por segmento (menu_config) + role admin para Empresas.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/core/config/menu_config.dart';
 import 'package:openerp_front/presentation/pages/agenda/agenda_page.dart';
 import 'package:openerp_front/presentation/pages/atendimentos/atendimentos_page.dart';
 import 'package:openerp_front/presentation/pages/categorias/categorias_page.dart';
+import 'package:openerp_front/presentation/pages/documentos/documentos_templates_page.dart';
 import 'package:openerp_front/presentation/pages/clientes/clientes_page.dart';
 import 'package:openerp_front/presentation/pages/dashboard/dashboard_page.dart';
 import 'package:openerp_front/presentation/pages/pedidos/pedidos_page.dart';
@@ -43,6 +44,8 @@ class _HomePageState extends State<HomePage> {
         return const ProdutosPage();
       case 'categorias':
         return const CategoriasPage();
+      case 'documentos':
+        return const DocumentosTemplatesPage();
       case 'empresas':
         return const TenantsPage();
       case 'agenda':

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/presentation/theme/app_colors.dart';
 
 const _toastDuration = Duration(milliseconds: 2000);

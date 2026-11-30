@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/core/helpers/snack_helper.dart';
+// ignore: unnecessary_import
 import 'package:openerp_front/data/models/agenda_model.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/providers/agenda_provider.dart';
@@ -199,7 +200,7 @@ class _AgendaFormDialogState extends State<_AgendaFormDialog> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<int>(
-                      value: _profissionalId,
+                      initialValue: _profissionalId,
                       decoration: const InputDecoration(labelText: 'Profissional', border: OutlineInputBorder()),
                       items: _profissionais
                           .map((c) => DropdownMenuItem(value: c.id, child: Text('${c.id} · ${c.nome}')))
@@ -208,7 +209,7 @@ class _AgendaFormDialogState extends State<_AgendaFormDialog> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
-                      value: _pacienteId,
+                      initialValue: _pacienteId,
                       decoration: const InputDecoration(labelText: 'Paciente', border: OutlineInputBorder()),
                       items: _pacientes
                           .map((c) => DropdownMenuItem(value: c.id, child: Text('${c.id} · ${c.nome}')))
@@ -231,7 +232,7 @@ class _AgendaFormDialogState extends State<_AgendaFormDialog> {
                       onTap: () => _pickDateTime(isInicio: false),
                     ),
                     DropdownButtonFormField<String>(
-                      value: _status,
+                      initialValue: _status,
                       decoration: const InputDecoration(labelText: 'Status', border: OutlineInputBorder()),
                       items: _statuses.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                       onChanged: (v) => setState(() => _status = v ?? 'agendado'),

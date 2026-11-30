@@ -1,5 +1,4 @@
 import 'package:openerp_front/core/helpers/json_helper.dart';
-import 'package:openerp_front/data/models/agenda_model.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/data/services/api_service.dart';
 

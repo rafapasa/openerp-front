@@ -1,5 +1,5 @@
 // Configuração de menu por segmento.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MenuItemDef {
   final String id;
@@ -32,11 +32,7 @@ class MenuGroupDef {
   final String label;
   final List<MenuItemDef> items;
 
-  const MenuGroupDef({
-    required this.id,
-    required this.label,
-    required this.items,
-  });
+  const MenuGroupDef({required this.id, required this.label, required this.items});
 }
 
 const Map<String, List<MenuGroupDef>> kMenuBySegmento = {
@@ -122,13 +118,9 @@ const Map<String, List<MenuGroupDef>> kMenuBySegmento = {
       id: 'catalogo',
       label: 'Catálogo',
       items: [
-        MenuItemDef(
-          id: 'produtos',
-          label: 'Produtos/Serviços',
-          icon: Icons.inventory_2_outlined,
-          route: 'produtos',
-        ),
+        MenuItemDef(id: 'produtos', label: 'Produtos/Serviços', icon: Icons.inventory_2_outlined, route: 'produtos'),
         MenuItemDef(id: 'categorias', label: 'Categorias', icon: Icons.category_outlined, route: 'categorias'),
+        MenuItemDef(id: 'documentos', label: 'Documentos', icon: Icons.description_outlined, route: 'documentos'),
       ],
     ),
     MenuGroupDef(
@@ -151,13 +143,7 @@ List<MenuGroupDef> menuGroupsFor({String? segmento, String? role}) {
   final key = (segmento ?? '').toLowerCase().trim();
   final groups = kMenuBySegmento[key] ?? kMenuBySegmento['default']!;
   return groups
-      .map(
-        (g) => MenuGroupDef(
-          id: g.id,
-          label: g.label,
-          items: g.items.where((i) => i.visibleForRole(role)).toList(),
-        ),
-      )
+      .map((g) => MenuGroupDef(id: g.id, label: g.label, items: g.items.where((i) => i.visibleForRole(role)).toList()))
       .where((g) => g.items.isNotEmpty)
       .toList();
 }

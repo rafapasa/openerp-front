@@ -68,4 +68,30 @@ class AtendimentoProvider extends ChangeNotifier {
     _loading = false;
     notifyListeners();
   }
+
+  Future<AtendimentoModel?> getById(int id) async {
+    try {
+      return await _service.getById(id);
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return null;
+    }
+  }
+
+  Future<bool> finalizar(int id) async {
+    try {
+      final upd = await _service.finalizar(id);
+      final i = _itens.indexWhere((a) => a.id == id);
+      if (i >= 0) {
+        _itens = [..._itens]..[i] = upd;
+        notifyListeners();
+      }
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
 }

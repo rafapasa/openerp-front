@@ -27,16 +27,16 @@ class AtendimentoModel {
 
   factory AtendimentoModel.fromJson(Map<String, dynamic> json) {
     return AtendimentoModel(
-      id: JsonHelper.toInt(json['id']) ?? 0,
+      id: JsonHelper.toInt(json['id']),
       tenantId: json['tenant_id'] != null ? JsonHelper.toInt(json['tenant_id']) : null,
       agendaId: json['agenda_id'] != null ? JsonHelper.toInt(json['agenda_id']) : null,
       pedidoId: json['pedido_id'] != null ? JsonHelper.toInt(json['pedido_id']) : null,
-      profissionalClienteId: JsonHelper.toInt(json['profissional_cliente_id']) ?? 0,
-      pacienteClienteId: JsonHelper.toInt(json['paciente_cliente_id']) ?? 0,
-      iniciadoEm: json['iniciado_em'] != null ? JsonHelper.toDateTime(json['iniciado_em']) : null,
-      finalizadoEm: json['finalizado_em'] != null ? JsonHelper.toDateTime(json['finalizado_em']) : null,
-      createdAt: json['created_at'] != null ? JsonHelper.toDateTime(json['created_at']) : null,
-      updatedAt: json['updated_at'] != null ? JsonHelper.toDateTime(json['updated_at']) : null,
+      profissionalClienteId: JsonHelper.toInt(json['profissional_cliente_id']),
+      pacienteClienteId: JsonHelper.toInt(json['paciente_cliente_id']),
+      iniciadoEm: JsonHelper.toDateTime(json['iniciado_em']),
+      finalizadoEm: JsonHelper.toDateTime(json['finalizado_em']),
+      createdAt: JsonHelper.toDateTime(json['created_at']),
+      updatedAt: JsonHelper.toDateTime(json['updated_at']),
     );
   }
 

@@ -1,7 +1,7 @@
 // lib/presentation/pages/dashboard/dashboard_page.dart
 // Refatorado eTools - Dashboard responsivo Web + Mobile
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/models/enums.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:intl/intl.dart';

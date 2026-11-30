@@ -37,10 +37,10 @@ class AgendaModel {
 
   factory AgendaModel.fromJson(Map<String, dynamic> json) {
     return AgendaModel(
-      id: JsonHelper.toInt(json['id']) ?? 0,
+      id: JsonHelper.toInt(json['id']),
       tenantId: json['tenant_id'] != null ? JsonHelper.toInt(json['tenant_id']) : null,
-      profissionalClienteId: JsonHelper.toInt(json['profissional_cliente_id']) ?? 0,
-      pacienteClienteId: JsonHelper.toInt(json['paciente_cliente_id']) ?? 0,
+      profissionalClienteId: JsonHelper.toInt(json['profissional_cliente_id']),
+      pacienteClienteId: JsonHelper.toInt(json['paciente_cliente_id']),
       inicio: JsonHelper.toDateTimeOrNow(json['inicio']),
       fim: JsonHelper.toDateTimeOrNow(json['fim']),
       status: json['status']?.toString() ?? 'agendado',

@@ -1,5 +1,5 @@
 // lib/presentation/layout/main_layout.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/core/config/menu_config.dart';
 import 'package:openerp_front/presentation/pages/auth/conta_page.dart';
 import 'package:openerp_front/presentation/pages/auth/login_page.dart';
@@ -85,7 +85,7 @@ class MainLayout extends StatelessWidget {
                               width: double.infinity,
                               fit: BoxFit.fitWidth,
                               filterQuality: FilterQuality.high,
-                              errorBuilder: (_, __, ___) => const Text(
+                              errorBuilder: (_, _, _) => const Text(
                                 'OpenERP',
                                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
                               ),

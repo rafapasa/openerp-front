@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/models/models.dart';
+import 'package:openerp_front/presentation/pages/clientes/cliente_dados_tab.dart';
+import 'package:openerp_front/presentation/pages/clientes/cliente_documentos_tab.dart';
+import 'package:openerp_front/presentation/pages/clientes/cliente_pedidos_tab.dart';
+import 'package:openerp_front/presentation/pages/clientes/cliente_perfil_clinica_tab.dart';
+import 'package:openerp_front/presentation/pages/clientes/cliente_profissional_tab.dart';
+import 'package:openerp_front/presentation/pages/clientes/cliente_prontuario_tab.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
+import 'package:openerp_front/presentation/theme/app_colors.dart';
 import 'package:provider/provider.dart';
-
-import '../../theme/app_colors.dart';
-import 'cliente_dados_tab.dart';
-import 'cliente_pedidos_tab.dart';
 
 Future<void> showClienteDetalheModal(BuildContext context, int clienteId) {
   final isWide = MediaQuery.of(context).size.width >= 720;
@@ -17,7 +20,7 @@ Future<void> showClienteDetalheModal(BuildContext context, int clienteId) {
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720, maxHeight: 780),
+          constraints: const BoxConstraints(maxWidth: 760, maxHeight: 820),
           child: ClienteDetalheModal(clienteId: clienteId),
         ),
       ),
@@ -45,7 +48,7 @@ class ClienteDetalheModal extends StatefulWidget {
 }
 
 class _ClienteDetalheModalState extends State<ClienteDetalheModal> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+  TabController? _tabController;
   ClienteModel? _cliente;
   bool _loading = true;
   String? _error;
@@ -53,14 +56,29 @@ class _ClienteDetalheModalState extends State<ClienteDetalheModal> with SingleTi
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
+  }
+
+  List<_TabSpec> _tabsFor(ClienteModel c) {
+    final tabs = <_TabSpec>[
+      _TabSpec('Dados', Icons.person_outline, (ctx) => ClienteDadosTab(cliente: c, onSaved: _load)),
+      _TabSpec('Pedidos', Icons.receipt_long_outlined, (ctx) => ClientePedidosTab(clienteId: widget.clienteId)),
+    ];
+    if (c.ehPaciente) {
+      tabs.add(_TabSpec('Clínica', Icons.health_and_safety_outlined, (ctx) => ClientePerfilClinicaTab(clienteId: widget.clienteId)));
+      tabs.add(_TabSpec('Prontuário', Icons.folder_shared_outlined, (ctx) => ClienteProntuarioTab(clienteId: widget.clienteId)));
+      tabs.add(_TabSpec('Docs', Icons.description_outlined, (ctx) => ClienteDocumentosTab(clienteId: widget.clienteId)));
+    }
+    if (c.ehProfissional) {
+      tabs.add(_TabSpec('Profissional', Icons.badge_outlined, (ctx) => ClienteProfissionalTab(clienteId: widget.clienteId)));
+    }
+    return tabs;
   }
 
   Future<void> _load() async {
@@ -71,46 +89,54 @@ class _ClienteDetalheModalState extends State<ClienteDetalheModal> with SingleTi
     final provider = context.read<ClienteProvider>();
     final fetched = await provider.getClienteById(widget.clienteId);
     if (!mounted) return;
+    if (fetched == null) {
+      setState(() {
+        _cliente = null;
+        _loading = false;
+        _error = provider.error ?? 'Cliente nao encontrado';
+      });
+      return;
+    }
+    final tabs = _tabsFor(fetched);
+    _tabController?.dispose();
+    _tabController = TabController(length: tabs.length, vsync: this);
     setState(() {
       _cliente = fetched;
       _loading = false;
-      if (_cliente == null) _error = provider.error ?? 'Cliente nao encontrado';
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final c = _cliente;
+    final tabs = c == null ? <_TabSpec>[] : _tabsFor(c);
+
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(16),
       child: Column(
         children: [
           _header(),
-          if (_cliente != null)
+          if (c != null && _tabController != null)
             TabBar(
               controller: _tabController,
+              isScrollable: true,
               labelColor: AppColors.primary,
               unselectedLabelColor: AppColors.textGrey,
               indicatorColor: AppColors.primary,
-              tabs: const [
-                Tab(icon: Icon(Icons.person_outline, size: 18), text: 'Dados'),
-                Tab(icon: Icon(Icons.receipt_long_outlined, size: 18), text: 'Pedidos'),
-              ],
+              tabs: [for (final t in tabs) Tab(icon: Icon(t.icon, size: 18), text: t.label)],
             ),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : _error != null
-                ? Center(child: Text(_error!))
-                : _cliente == null
-                ? const Center(child: Text('Cliente nao encontrado'))
-                : TabBarView(
-                    controller: _tabController,
-                    children: [
-                      ClienteDadosTab(cliente: _cliente!, onSaved: _load),
-                      ClientePedidosTab(clienteId: widget.clienteId),
-                    ],
-                  ),
+                    ? Center(child: Text(_error!))
+                    : c == null || _tabController == null
+                        ? const Center(child: Text('Cliente nao encontrado'))
+                        : TabBarView(
+                            controller: _tabController,
+                            children: [for (final t in tabs) t.builder(context)],
+                          ),
           ),
         ],
       ),
@@ -159,4 +185,11 @@ class _ClienteDetalheModalState extends State<ClienteDetalheModal> with SingleTi
       ),
     );
   }
+}
+
+class _TabSpec {
+  final String label;
+  final IconData icon;
+  final Widget Function(BuildContext) builder;
+  _TabSpec(this.label, this.icon, this.builder);
 }

@@ -1,7 +1,7 @@
 // lib/presentation/pages/clientes/clientes_page.dart
 // Refatorado eTools - Responsivo Web tabela + Mobile cards
 // Aceita título e filtro de papel (eh_paciente / eh_profissional / eh_funcionario).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_detalhe_modal.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:intl/intl.dart';
@@ -296,7 +296,7 @@ class _ClientesPageState extends State<ClientesPage> {
             child: ListView.separated(
               controller: _scrollController,
               itemCount: provider.clientes.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.borderLight),
+              separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.borderLight),
               itemBuilder: (context, index) {
                 final cliente = provider.clientes[index];
                 final dateFormat = DateFormat('dd/MM/yyyy');

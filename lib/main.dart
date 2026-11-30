@@ -1,15 +1,11 @@
 // lib/main.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/repositories/repositories.dart';
 import 'package:openerp_front/data/repositories/tenant_repository.dart';
-import 'package:openerp_front/data/services/agenda_service.dart';
-import 'package:openerp_front/data/services/atendimento_service.dart';
 import 'package:openerp_front/data/services/categoria_service.dart';
 import 'package:openerp_front/data/services/services.dart';
 import 'package:openerp_front/data/services/tenant_service.dart';
 import 'package:openerp_front/presentation/pages/pages.dart';
-import 'package:openerp_front/presentation/providers/agenda_provider.dart';
-import 'package:openerp_front/presentation/providers/atendimento_provider.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:openerp_front/presentation/providers/tenant_provider.dart';
 import 'package:openerp_front/presentation/theme/app_theme.dart';
@@ -37,6 +33,7 @@ Widget buildApp() {
       Provider<CategoriaService>(create: (context) => CategoriaService(context.read<ApiService>())),
       Provider<AgendaService>(create: (context) => AgendaService(context.read<ApiService>())),
       Provider<AtendimentoService>(create: (context) => AtendimentoService(context.read<ApiService>())),
+      Provider<ClinicaService>(create: (context) => ClinicaService(context.read<ApiService>())),
 
       Provider<AuthRepository>(create: (context) => AuthRepository(context.read<AuthService>())),
       Provider<DashboardRepository>(create: (context) => DashboardRepository(context.read<DashboardService>())),

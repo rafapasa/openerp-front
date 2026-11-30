@@ -1,5 +1,5 @@
 // lib/presentation/pages/auth/selecionar_tenant_page.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/pages/auth/login_page.dart';
 import 'package:openerp_front/presentation/pages/home_page.dart';
@@ -98,7 +98,7 @@ class SelecionarTenantPage extends StatelessWidget {
                         )
                       : ListView.separated(
                           itemCount: contas.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          separatorBuilder: (_, _) => const SizedBox(height: 12),
                           itemBuilder: (context, index) => _ContaCard(
                             conta: contas[index],
                             onTap: () => _selecionarConta(context, contas[index]),
