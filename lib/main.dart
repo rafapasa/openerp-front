@@ -1,4 +1,5 @@
 // lib/main.dart
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/repositories/repositories.dart';
 import 'package:openerp_front/data/repositories/tenant_repository.dart';
@@ -13,6 +14,22 @@ import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Em release o Flutter esconde a exceção num retângulo cinza. Mostra o texto.
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            details.exceptionAsString(),
+            style: const TextStyle(color: Color(0xFFB00020), fontSize: 13),
+          ),
+        ),
+      ),
+    );
+  };
 
   await LocalStorage.init();
 
@@ -67,7 +84,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Front-OpenERP',
       theme: AppTheme.lightTheme,
-      debugShowCheckedModeBanner: true,
+      debugShowCheckedModeBanner: false,
       home: const SplashPage(),
     );
   }

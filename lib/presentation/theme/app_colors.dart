@@ -1,6 +1,6 @@
 // lib/presentation/theme/app_colors.dart
 // Tema eTools Tecnologia - OpenERP / ERPCloud
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract class AppColors {
   // Marca eTools (extraído da Logo_fundo_branco.jpg)

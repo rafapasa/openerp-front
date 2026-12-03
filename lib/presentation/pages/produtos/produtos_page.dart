@@ -199,7 +199,7 @@ class _ProdutosPageState extends State<ProdutosPage> {
       controller: _scrollController,
       padding: const EdgeInsets.all(16),
       itemCount: provider.produtos.length + (provider.hasMore ? 1 : 0),
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (_, i) {
         if (i >= provider.produtos.length) {
           return const Padding(

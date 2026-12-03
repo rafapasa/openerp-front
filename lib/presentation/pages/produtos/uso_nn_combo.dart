@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/core/helpers/snack_helper.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/data/services/uso_service.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/models/atendimento_model.dart';
 import 'package:openerp_front/data/services/atendimento_service.dart';
 

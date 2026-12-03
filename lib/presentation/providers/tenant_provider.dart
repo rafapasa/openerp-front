@@ -1,5 +1,5 @@
 // lib/presentation/providers/tenant_provider.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/models/tenant_llm_config.dart';
 import 'package:openerp_front/data/models/tenant_model.dart';
 import 'package:openerp_front/data/models/tenant_notificacao_model.dart';

@@ -1,10 +1,9 @@
 // lib/presentation/pages/pedidos/pedidos_kanban.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/pages/pedidos/pagamento_pedido_dialog.dart';
 import 'package:openerp_front/presentation/pages/pedidos/pedido_detalhe_modal.dart';
 import 'package:openerp_front/presentation/providers/pedido_provider.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../theme/app_colors.dart';
@@ -21,6 +20,8 @@ const _colunas = <StatusPedido>[
 bool _naColuna(PedidoModel p, StatusPedido col) => p.status == col;
 bool _aceitaDrop(PedidoModel p, StatusPedido dest) => pedidoPodeMoverPara(p, dest);
 
+String _money(double v) => 'R\$ ${v.toStringAsFixed(2).replaceAll('.', ',')}';
+
 class PedidosKanban extends StatelessWidget {
   final List<PedidoModel> pedidos;
   const PedidosKanban({super.key, required this.pedidos});
@@ -30,27 +31,42 @@ class PedidosKanban extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final n = _colunas.length;
-        final gap = 8.0;
-        final livre = constraints.maxWidth.isFinite ? constraints.maxWidth : 1200.0;
-        final larguraColuna = (livre - gap * (n - 1)) / n;
+        const gap = 8.0;
+        final hasW = constraints.maxWidth.isFinite && constraints.maxWidth > 0;
+        final hasH = constraints.maxHeight.isFinite && constraints.maxHeight > 0;
+        final livre = hasW ? constraints.maxWidth : 1200.0;
+        final altura = hasH ? constraints.maxHeight : 560.0;
+        final larguraColuna = ((livre - gap * (n - 1)) / n).clamp(140.0, 320.0);
+
         final colunas = [
           for (var i = 0; i < n; i++)
-            _Coluna(
-              status: _colunas[i],
-              colunaLargura: larguraColuna,
-              pedidos: pedidos.where((p) => _naColuna(p, _colunas[i])).toList(),
+            SizedBox(
+              width: larguraColuna,
+              child: _Coluna(
+                status: _colunas[i],
+                colunaLargura: larguraColuna,
+                pedidos: pedidos.where((p) => _naColuna(p, _colunas[i])).toList(),
+              ),
             ),
         ];
+
         final quadro = Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < colunas.length; i++) ...[if (i > 0) SizedBox(width: gap), Expanded(child: colunas[i])],
+            for (var i = 0; i < colunas.length; i++) ...[
+              if (i > 0) const SizedBox(width: gap),
+              colunas[i],
+            ],
           ],
         );
+
         return SizedBox(
-          width: constraints.maxWidth.isFinite ? constraints.maxWidth : null,
-          height: constraints.maxHeight.isFinite ? constraints.maxHeight : null,
-          child: quadro,
+          width: hasW ? constraints.maxWidth : null,
+          height: altura,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(height: altura, child: quadro),
+          ),
         );
       },
     );
@@ -91,8 +107,9 @@ class _Coluna extends StatelessWidget {
     final ok = await pedidoProvider.updateStatus(pedido.id, status, motivo: motivo);
     if (!context.mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(pedidoProvider.error ?? 'Nao foi possivel mover o pedido')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(pedidoProvider.error ?? 'Não foi possível mover o pedido')),
+      );
     }
   }
 
@@ -110,8 +127,8 @@ class _Coluna extends StatelessWidget {
             color: blocked
                 ? const Color(0xFFE8EAED)
                 : overOk
-                ? AppColors.accent.withValues(alpha: 0.08)
-                : const Color(0xFFF4F6F8),
+                    ? AppColors.accent.withValues(alpha: 0.08)
+                    : const Color(0xFFF4F6F8),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: overOk ? AppColors.accent : AppColors.border, width: overOk ? 2 : 1),
           ),
@@ -143,7 +160,7 @@ class _Coluna extends StatelessWidget {
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
                     itemCount: pedidos.isEmpty ? 1 : pedidos.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 6),
+                    separatorBuilder: (_, __) => const SizedBox(height: 6),
                     itemBuilder: (_, i) {
                       if (pedidos.isEmpty) {
                         return const Padding(
@@ -174,7 +191,6 @@ class _CardKanban extends StatelessWidget {
   const _CardKanban({required this.pedido, required this.colunaLargura});
 
   Widget _corpo(BuildContext context, {required bool dragging}) {
-    final money = NumberFormat.simpleCurrency(locale: 'pt_BR');
     final next = pedido.proximoOperacional;
     final entrega = pedido.enderecoEntregaId != null || pedido.enderecoEntrega != null;
     return Material(
@@ -205,7 +221,7 @@ class _CardKanban extends StatelessWidget {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      money.format(pedido.total),
+                      _money(pedido.total),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
@@ -264,7 +280,7 @@ class _CardKanban extends StatelessWidget {
                                 if (!context.mounted || ok) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(context.read<PedidoProvider>().error ?? 'Nao foi possivel atualizar'),
+                                    content: Text(context.read<PedidoProvider>().error ?? 'Não foi possível atualizar'),
                                   ),
                                 );
                               },

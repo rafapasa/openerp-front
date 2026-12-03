@@ -1,6 +1,6 @@
 // lib/presentation/pages/splash_page.dart
 // Splash refatorado eTools
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/presentation/pages/auth/login_page.dart';
 import 'package:openerp_front/presentation/pages/auth/selecionar_tenant_page.dart';
 import 'package:openerp_front/presentation/pages/home_page.dart';

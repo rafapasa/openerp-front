@@ -7,7 +7,6 @@ import 'package:openerp_front/presentation/pages/clientes/cliente_pedidos_tab.da
 import 'package:openerp_front/presentation/pages/clientes/cliente_perfil_clinica_tab.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_profissional_tab.dart';
 import 'package:openerp_front/presentation/pages/clientes/cliente_prontuario_tab.dart';
-import 'package:openerp_front/presentation/providers/auth_provider.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:openerp_front/presentation/theme/app_colors.dart';
 import 'package:provider/provider.dart';

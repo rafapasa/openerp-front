@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/presentation/widgets/viewport_box.dart';
 import 'package:openerp_front/data/models/tenant_notificacao_model.dart';
 import 'package:openerp_front/presentation/providers/tenant_provider.dart';

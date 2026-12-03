@@ -1,6 +1,6 @@
 // lib/presentation/pages/pedidos/detalhe_pedido_page.dart
 // Refatorado eTools - Responsivo
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/providers/providers.dart';
 import 'package:intl/intl.dart';

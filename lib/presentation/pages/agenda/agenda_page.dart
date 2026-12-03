@@ -1,7 +1,6 @@
 // Agenda: dia / semana / mês (estilo Google) + filtros profissional e período.
 import 'package:material_ui/material_ui.dart';
 import 'package:openerp_front/core/helpers/snack_helper.dart';
-import 'package:openerp_front/data/models/agenda_model.dart';
 import 'package:openerp_front/data/models/models.dart';
 import 'package:openerp_front/presentation/pages/agenda/agenda_form_dialog.dart';
 import 'package:openerp_front/presentation/providers/agenda_provider.dart';

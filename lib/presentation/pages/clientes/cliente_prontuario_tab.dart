@@ -178,7 +178,7 @@ class _ClienteProntuarioTabState extends State<ClienteProntuarioTab> {
               for (final f in _fotos)
                 ListTile(
                   leading: f.url != null && f.url!.isNotEmpty
-                      ? Image.network(f.url!, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.image))
+                      ? Image.network(f.url!, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.image))
                       : const Icon(Icons.image_outlined),
                   title: Text(f.legenda?.isNotEmpty == true ? f.legenda! : 'Foto #${f.id}'),
                   subtitle: Text(f.createdAt != null ? df.format(f.createdAt!) : ''),

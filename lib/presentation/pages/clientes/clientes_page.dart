@@ -319,7 +319,7 @@ class _ClientesPageState extends State<ClientesPage> {
             child: ListView.separated(
               controller: _scrollController,
               itemCount: provider.clientes.length,
-              separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.borderLight),
+              separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.borderLight),
               itemBuilder: (context, index) {
                 final cliente = provider.clientes[index];
                 final dateFormat = DateFormat('dd/MM/yyyy');
